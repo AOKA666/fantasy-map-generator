@@ -131,7 +131,11 @@
   /** Corner badge must not claim a generated map when generation failed. */
   function setBadge(generated) {
     const badge = document.querySelector(".map-panel__badge");
-    if (badge) badge.textContent = generated ? "Generated fantasy world map" : "Map not generated";
+    if (badge) {
+      badge.textContent = generated ? "Generated fantasy world map" : "Map not generated";
+      badge.classList.toggle("is-failure", !generated);
+      badge.hidden = generated;
+    }
     if (els.canvas) {
       els.canvas.setAttribute("aria-label", generated ? "Generated fantasy world map" : "Map not generated");
     }

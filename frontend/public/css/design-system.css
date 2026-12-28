@@ -300,3 +300,20 @@ input[type="text"]::placeholder { color: var(--fmg-ink-faint); }
 }
 
 .map-overlay[hidden] { display: none !important; }
+
+
+/* Success badge stays off the drawn map border. Failure badge remains visible. */
+.map-panel__badge:not(.is-failure) {
+  display: none;
+}
+.map-panel__badge.is-failure {
+  display: block;
+  position: absolute;
+  left: auto;
+  right: 16px;
+  top: 16px;
+  bottom: auto;
+  transform: none;
+  max-width: none;
+  z-index: 3;
+}

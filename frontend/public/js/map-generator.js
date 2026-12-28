@@ -344,11 +344,16 @@
       const d = Math.sqrt(dx * dx + dy * dy);
       const ang = Math.atan2(dy, dx);
       const j = b.jagged || 1;
+      // Angular lobes shape the shoreline only. They depend on angle alone, so
+      // letting them run inland paints radial spokes from each blob centre.
+      // Fade them out toward the interior; keep full strength near the coast.
+      const coastBand = smoothstep(clamp((d - 0.42) / 0.5, 0, 1));
       const lobes =
-        Math.sin(ang * 2.5 + b.ox) * 0.18 * j +
-        Math.sin(ang * 5 + b.oy) * 0.12 * j +
-        Math.sin(ang * 9 + b.ox * 0.7) * 0.08 * j +
-        Math.sin(ang * 14 + b.oy * 1.3) * 0.045 * j;
+        coastBand *
+        (Math.sin(ang * 2.5 + b.ox) * 0.18 * j +
+          Math.sin(ang * 5 + b.oy) * 0.12 * j +
+          Math.sin(ang * 9 + b.ox * 0.7) * 0.08 * j +
+          Math.sin(ang * 14 + b.oy * 1.3) * 0.045 * j);
       const edge =
         d +
         lobes +
@@ -753,35 +758,46 @@
     return pts;
   }
 
-  function drawMountainGlyph(ctx, x, y, scale, color) {
+  function drawMountainGlyph(ctx, x, y, scale, color, paper) {
     const s = scale;
     ctx.save();
     ctx.translate(x, y);
-    ctx.strokeStyle = color;
-    ctx.fillStyle = color;
-    ctx.lineWidth = Math.max(0.8, s * 0.12);
     ctx.lineJoin = "round";
-    // Back peak
-    ctx.globalAlpha = 0.55;
+    ctx.lineCap = "round";
+    const base = s * 0.46;
+    const peak = -s * 0.92;
+    const left = -s * 0.62;
+    const right = s * 0.62;
     ctx.beginPath();
-    ctx.moveTo(-s * 0.85, s * 0.35);
-    ctx.lineTo(-s * 0.25, -s * 0.55);
-    ctx.lineTo(s * 0.35, s * 0.35);
+    ctx.moveTo(left, base);
+    ctx.lineTo(0, peak);
+    ctx.lineTo(right, base);
     ctx.closePath();
-    ctx.stroke();
-    // Front peak
+    ctx.fillStyle = paper || "#E7D7B0";
+    ctx.globalAlpha = 0.92;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0, peak);
+    ctx.lineTo(right, base);
+    ctx.lineTo(s * 0.06, base);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.globalAlpha = 0.38;
+    ctx.fill();
     ctx.globalAlpha = 0.95;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1.15, s * 0.075);
     ctx.beginPath();
-    ctx.moveTo(-s * 0.45, s * 0.4);
-    ctx.lineTo(0, -s * 0.85);
-    ctx.lineTo(s * 0.55, s * 0.4);
+    ctx.moveTo(left, base);
+    ctx.lineTo(0, peak);
+    ctx.lineTo(right, base);
     ctx.closePath();
     ctx.stroke();
-    // Tiny snow hatch on peak
+    ctx.globalAlpha = 0.7;
+    ctx.lineWidth = Math.max(0.8, s * 0.045);
     ctx.beginPath();
-    ctx.moveTo(-s * 0.08, -s * 0.55);
-    ctx.lineTo(0, -s * 0.85);
-    ctx.lineTo(s * 0.12, -s * 0.55);
+    ctx.moveTo(0, peak);
+    ctx.lineTo(s * 0.04, base * 0.85);
     ctx.stroke();
     ctx.restore();
   }
@@ -790,28 +806,23 @@
     const s = scale;
     ctx.save();
     ctx.translate(x, y);
-    ctx.strokeStyle = color;
     ctx.fillStyle = color;
-    ctx.lineWidth = Math.max(0.7, s * 0.1);
-    ctx.globalAlpha = 0.85;
-    // Trunk
+    ctx.strokeStyle = color;
+    ctx.lineJoin = "round";
+    ctx.globalAlpha = 0.9;
+    ctx.fillRect(-s * 0.07, s * 0.18, s * 0.14, s * 0.32);
     ctx.beginPath();
-    ctx.moveTo(0, s * 0.35);
-    ctx.lineTo(0, s * 0.05);
-    ctx.stroke();
-    // Canopy triangles
-    ctx.beginPath();
-    ctx.moveTo(-s * 0.35, s * 0.08);
-    ctx.lineTo(0, -s * 0.55);
-    ctx.lineTo(s * 0.35, s * 0.08);
+    ctx.moveTo(0, -s * 0.78);
+    ctx.lineTo(s * 0.4, -s * 0.02);
+    ctx.lineTo(-s * 0.4, -s * 0.02);
     ctx.closePath();
-    ctx.stroke();
+    ctx.fill();
     ctx.beginPath();
-    ctx.moveTo(-s * 0.28, s * 0.22);
-    ctx.lineTo(0, -s * 0.2);
-    ctx.lineTo(s * 0.28, s * 0.22);
+    ctx.moveTo(0, -s * 0.42);
+    ctx.lineTo(s * 0.5, s * 0.28);
+    ctx.lineTo(-s * 0.5, s * 0.28);
     ctx.closePath();
-    ctx.stroke();
+    ctx.fill();
     ctx.restore();
   }
 
@@ -990,6 +1001,52 @@
     return "THE WORLD OF " + n;
   }
 
+
+  function titleBannerBox(ctx, width, height, title) {
+    const fontSize = Math.max(14, width / 42);
+    ctx.save();
+    ctx.font = "700 " + fontSize + "px Fraunces, Georgia, serif";
+    const metrics = ctx.measureText(title);
+    ctx.restore();
+    const padX = Math.max(18, width * 0.02);
+    const padY = Math.max(8, height * 0.012);
+    const boxW = Math.min(width * 0.72, metrics.width + padX * 2);
+    const boxH = fontSize + padY * 2;
+    const bx = (width - boxW) / 2;
+    const by = height * 0.055;
+    const notch = boxH * 0.28;
+    return { x: bx - notch, y: by, w: boxW + notch * 2, h: boxH };
+  }
+
+  function rectsOverlap(a, b, pad) {
+    const p = pad || 0;
+    return !(a.x + a.w + p < b.x || b.x + b.w + p < a.x || a.y + a.h + p < b.y || b.y + b.h + p < a.y);
+  }
+
+  function pointInRect(x, y, r, pad) {
+    const p = pad || 0;
+    return x >= r.x - p && x <= r.x + r.w + p && y >= r.y - p && y <= r.y + r.h + p;
+  }
+
+  function landAt(heightmap, width, height, seaLevel, x, y) {
+    const xi = Math.round(x);
+    const yi = Math.round(y);
+    if (xi < 1 || yi < 1 || xi >= width - 1 || yi >= height - 1) return false;
+    return heightmap[yi * width + xi] >= seaLevel;
+  }
+
+  function inlandAt(heightmap, width, height, seaLevel, x, y, radius) {
+    if (!landAt(heightmap, width, height, seaLevel, x, y)) return false;
+    const r = radius;
+    const step = Math.max(1, (r / 2) | 0);
+    for (let oy = -r; oy <= r; oy += step) {
+      for (let ox = -r; ox <= r; ox += step) {
+        if (!landAt(heightmap, width, height, seaLevel, x + ox, y + oy)) return false;
+      }
+    }
+    return true;
+  }
+
   function generateMap(input, canvas) {
     try {
       const seed = String(input.seed);
@@ -1050,12 +1107,12 @@
           if (h < seaLevel) {
             const t = clamp(h / seaLevel, 0, 1);
             color = mixHex(palette.ocean[2], palette.ocean[0], t);
-          } else if (h > thr.mountain) {
-            const t = clamp((h - thr.mountain) / (1 - thr.mountain), 0, 1);
-            color = mixHex(palette.land[2], palette.mountain, 0.25 + t * 0.55);
           } else {
-            const t = clamp((h - seaLevel) / (thr.mountain - seaLevel), 0, 1);
-            color = mixHex(palette.land[0], palette.land[2], t);
+            // Land interior: parchment tone with gentle spatial variation.
+            // Do not shade by blob-centre elevation (that reads as radial spokes).
+            const tone = fbm((x / width) * 3.4 + 2.1, (y / height) * 3.1 - 0.8, grainTable, 3);
+            const t = clamp((tone - 0.32) / 0.42, 0, 1);
+            color = mixHex(palette.land[0], palette.land[1], 0.18 + t * 0.42);
           }
 
           // Paper grain / aged stain for parchment (and lightly for others)
@@ -1117,55 +1174,88 @@
         color: palette.river,
       });
 
-      const glyphScale = Math.max(7, width / 95);
-      const symbolRng = makeRng(seed, "symbols|v3");
+      const glyphScale = Math.max(18, width / 40);
+      const symbolRng = makeRng(seed, "symbols|v4");
+      const titleRngEarly = makeRng(seed, "title|v3");
+      const worldNameEarly = placeName(titleRngEarly, "realm");
+      const banner = titleBannerBox(ctx, width, height, titleFor(mapType, worldNameEarly));
+      const paperFill = palette.land[0];
 
-      // Mountain ranges as triangle glyphs
-      const mountainPts = sampleLandPoints(heightmap, width, height, seaLevel, thr.mountain, symbolRng, {
-        count: mapType === "island" ? 10 : mapType === "archipelago" ? 14 : 28,
-        minH: thr.mountain - 0.02,
-        maxH: 1,
-        step: Math.max(6, (width / 70) | 0),
-        minDist: Math.max(14, width / 45),
-        preferPeak: true,
-        accept: 0.55,
-        rejectCoast: true,
-      });
-      for (const p of mountainPts) {
-        drawMountainGlyph(ctx, p.x, p.y, glyphScale * (1.05 + symbolRng() * 0.45), palette.ink);
-        // Cluster a neighbour peak sometimes
-        if (symbolRng() > 0.55) {
-          drawMountainGlyph(
-            ctx,
-            p.x + (symbolRng() - 0.5) * glyphScale * 1.4,
-            p.y + (symbolRng() - 0.3) * glyphScale * 0.8,
-            glyphScale * 0.7,
-            palette.mountain
-          );
+      function clearOfFurniture(x, y, pad) {
+        if (pointInRect(x, y, banner, pad)) return false;
+        if (x > width * 0.84 && y > height * 0.74) return false;
+        if (x < width * 0.24 && y > height * 0.84) return false;
+        const m = Math.max(16, width * 0.035);
+        if (x < m || y < m || x > width - m || y > height - m) return false;
+        return true;
+      }
+
+      // Mountain ranges: chains of readable triangle glyphs along inland spines.
+      const rangeTarget = mapType === "island" ? 2 : mapType === "archipelago" ? 5 : 4;
+      const rangeStarts = [];
+      const peakMarks = [];
+      for (let attempt = 0; attempt < 420 && rangeStarts.length < rangeTarget; attempt++) {
+        const x = width * (0.12 + symbolRng() * 0.76);
+        const y = height * (0.16 + symbolRng() * 0.66);
+        if (!inlandAt(heightmap, width, height, seaLevel, x, y, Math.max(8, width / 70))) continue;
+        if (!clearOfFurniture(x, y, glyphScale)) continue;
+        if (rangeStarts.some((q) => Math.hypot(q.x - x, q.y - y) < width * 0.16)) continue;
+        rangeStarts.push({ x, y });
+      }
+      for (const start of rangeStarts) {
+        const ang = (symbolRng() - 0.5) * 1.15;
+        const peaks = 5 + ((symbolRng() * 4) | 0);
+        const spacing = glyphScale * 0.78;
+        const dir = symbolRng() > 0.5 ? 1 : -1;
+        for (let i = 0; i < peaks; i++) {
+          const along = (i - (peaks - 1) / 2) * spacing * dir;
+          const side = (symbolRng() - 0.5) * glyphScale * 0.28;
+          const x = start.x + Math.cos(ang) * along - Math.sin(ang) * side;
+          const y = start.y + Math.sin(ang) * along * 0.72 + Math.cos(ang) * side;
+          if (!inlandAt(heightmap, width, height, seaLevel, x, y, Math.max(5, width / 110))) continue;
+          if (!clearOfFurniture(x, y, glyphScale * 0.7)) continue;
+          const sc = glyphScale * (0.82 + symbolRng() * 0.38);
+          drawMountainGlyph(ctx, x, y, sc, palette.ink, paperFill);
+          peakMarks.push({ x, y });
+          if (symbolRng() > 0.45) {
+            const cx = x + (symbolRng() - 0.5) * glyphScale * 0.9;
+            const cy = y + glyphScale * (0.28 + symbolRng() * 0.22);
+            if (
+              inlandAt(heightmap, width, height, seaLevel, cx, cy, Math.max(4, width / 140)) &&
+              clearOfFurniture(cx, cy, glyphScale * 0.45)
+            ) {
+              drawMountainGlyph(ctx, cx, cy, sc * 0.68, palette.ink, paperFill);
+              peakMarks.push({ x: cx, y: cy });
+            }
+          }
         }
       }
 
-      // Forest tree glyphs on midland
-      const forestPts = sampleLandPoints(heightmap, width, height, seaLevel, thr.mountain, symbolRng, {
-        count: mapType === "island" ? 16 : mapType === "archipelago" ? 22 : 40,
-        minH: seaLevel + 0.05,
-        maxH: thr.mountain - 0.04,
-        step: Math.max(5, (width / 80) | 0),
-        minDist: Math.max(10, width / 55),
-        preferPeak: false,
-        accept: 0.4,
-        rejectCoast: true,
-      });
-      for (const p of forestPts) {
-        drawTreeGlyph(ctx, p.x, p.y, glyphScale * 0.7, palette.forest);
-        if (symbolRng() > 0.5) {
-          drawTreeGlyph(
-            ctx,
-            p.x + (symbolRng() - 0.5) * glyphScale,
-            p.y + (symbolRng() - 0.5) * glyphScale * 0.7,
-            glyphScale * 0.55,
-            palette.forest
-          );
+      // Forest clusters: groups of small filled tree glyphs on land.
+      const forestTarget = mapType === "island" ? 4 : mapType === "archipelago" ? 6 : 7;
+      const forestCenters = [];
+      const treeSize = Math.max(11, width / 68);
+      for (let attempt = 0; attempt < 520 && forestCenters.length < forestTarget; attempt++) {
+        const x = width * (0.1 + symbolRng() * 0.8);
+        const y = height * (0.16 + symbolRng() * 0.68);
+        if (!inlandAt(heightmap, width, height, seaLevel, x, y, Math.max(7, width / 80))) continue;
+        if (!clearOfFurniture(x, y, treeSize * 2)) continue;
+        if (peakMarks.some((q) => Math.hypot(q.x - x, q.y - y) < glyphScale * 1.3)) continue;
+        if (forestCenters.some((q) => Math.hypot(q.x - x, q.y - y) < width * 0.12)) continue;
+        forestCenters.push({ x, y });
+      }
+      for (const c of forestCenters) {
+        const trees = 9 + ((symbolRng() * 7) | 0);
+        for (let i = 0; i < trees; i++) {
+          const rr = Math.sqrt(symbolRng()) * treeSize * 2.4;
+          const a = symbolRng() * Math.PI * 2;
+          const x = c.x + Math.cos(a) * rr;
+          const y = c.y + Math.sin(a) * rr * 0.72;
+          if (!landAt(heightmap, width, height, seaLevel, x, y)) continue;
+          if (!inlandAt(heightmap, width, height, seaLevel, x, y, 3)) continue;
+          if (!clearOfFurniture(x, y, treeSize * 0.6)) continue;
+          if (peakMarks.some((q) => Math.hypot(q.x - x, q.y - y) < glyphScale * 0.7)) continue;
+          drawTreeGlyph(ctx, x, y, treeSize * (0.85 + symbolRng() * 0.35), palette.forest);
         }
       }
 
@@ -1219,21 +1309,42 @@
       drawCompass(ctx, width, height, palette);
       drawScaleBar(ctx, width, height, palette);
 
-      const titleRng = makeRng(seed, "title|v3");
-      const worldName = placeName(titleRng, "realm");
+      const worldName = worldNameEarly;
       drawTitleBanner(ctx, width, height, palette, titleFor(mapType, worldName));
 
-      // Place / sea labels
+      // Place / sea labels. Keep them off the title banner, compass, scale, and each other.
       if (labels) {
         const labelRng = makeRng(seed, "labels|v3");
+        const occupied = [
+          { x: banner.x - 6, y: banner.y - 6, w: banner.w + 12, h: banner.h + 12 },
+          { x: width * 0.84, y: height * 0.74, w: width * 0.16, h: height * 0.26 },
+          { x: width * 0.04, y: height * 0.84, w: width * 0.22, h: height * 0.14 },
+        ];
+        const margin = Math.max(28, width * 0.045);
+
+        function tryPlaceLabel(text, font, anchors) {
+          ctx.font = font;
+          const tw = ctx.measureText(text).width;
+          const sizeMatch = /([\d.]+)px/.exec(font);
+          const th = sizeMatch ? Number(sizeMatch[1]) * 1.2 : 14;
+          for (const a of anchors) {
+            const box = { x: a.x, y: a.y - th * 0.85, w: tw, h: th };
+            if (box.x < margin || box.y < margin || box.x + box.w > width - margin || box.y + box.h > height - margin) continue;
+            if (occupied.some((o) => rectsOverlap(box, o, 3))) continue;
+            occupied.push(box);
+            return box;
+          }
+          return null;
+        }
+
         const candidates = [];
-        for (let attempt = 0; attempt < 100; attempt++) {
+        for (let attempt = 0; attempt < 140; attempt++) {
           const x = (labelRng() * 0.78 + 0.11) * width;
-          const y = (labelRng() * 0.68 + 0.18) * height;
+          const y = (labelRng() * 0.68 + 0.2) * height;
           const ix = x | 0;
           const iy = y | 0;
           const h = heightmap[iy * width + ix];
-          if (h > seaLevel + 0.05 && h < thr.mountain - 0.02) {
+          if (h > seaLevel + 0.02) {
             candidates.push({ x, y, h, kind: "land" });
           } else if (h < seaLevel - 0.04 && labelRng() > 0.55) {
             candidates.push({ x, y, h, kind: "sea" });
@@ -1245,8 +1356,7 @@
         for (const c of candidates) {
           if (chosen.length >= maxLabels) break;
           if (chosen.every((o) => Math.hypot(o.x - c.x, o.y - c.y) > minDist)) {
-            // Keep clear of title banner and compass
-            if (c.y < height * 0.14) continue;
+            if (pointInRect(c.x, c.y, banner, 10)) continue;
             if (c.x > width * 0.82 && c.y > height * 0.78) continue;
             chosen.push(c);
           }
@@ -1261,23 +1371,40 @@
               : mapType === "archipelago" && labelRng() > 0.55
                 ? placeName(labelRng, "isle")
                 : placeName(labelRng, "land");
-          const size =
-            c.kind === "sea"
-              ? Math.max(11, width / 70)
-              : Math.max(11, width / 78);
-          ctx.font = `italic ${size}px "Libre Baskerville", Georgia, serif`;
+          const size = c.kind === "sea" ? Math.max(12, width / 68) : Math.max(12, width / 74);
+          const font = "italic " + size + 'px "Libre Baskerville", Georgia, serif';
+          const placed = tryPlaceLabel(name, font, [
+            { x: c.x, y: c.y },
+            { x: c.x, y: c.y + size * 1.6 },
+            { x: c.x - 20, y: c.y + size * 2.4 },
+            { x: c.x + 16, y: c.y - size * 1.4 },
+          ]);
+          if (!placed) continue;
+          ctx.font = font;
           ctx.fillStyle = c.kind === "sea" ? mixHex(palette.label, palette.ocean[2], 0.35) : palette.label;
           ctx.globalAlpha = 0.9;
-          ctx.fillText(name, c.x, c.y);
+          ctx.fillText(name, placed.x, placed.y + placed.h * 0.85);
           ctx.globalAlpha = 1;
         }
 
-        // Town name labels
-        ctx.font = `${Math.max(9, width / 100)}px "Libre Baskerville", Georgia, serif`;
+        const townSize = Math.max(10, width / 96);
+        const townFont = townSize + 'px "Libre Baskerville", Georgia, serif';
         ctx.fillStyle = palette.label;
         for (const t of townLabels) {
+          ctx.font = townFont;
+          const tw = ctx.measureText(t.name).width;
+          const placed = tryPlaceLabel(t.name, townFont, [
+            { x: t.x + 7, y: t.y - 4 },
+            { x: t.x - tw - 7, y: t.y - 4 },
+            { x: t.x + 7, y: t.y + townSize + 6 },
+            { x: t.x - tw - 7, y: t.y + townSize + 6 },
+            { x: t.x - tw / 2, y: t.y + townSize + 10 },
+            { x: t.x - tw / 2, y: t.y - townSize - 2 },
+          ]);
+          if (!placed) continue;
+          ctx.font = townFont;
           ctx.globalAlpha = 0.92;
-          ctx.fillText(t.name, t.x + 6, t.y - 4);
+          ctx.fillText(t.name, placed.x, placed.y + placed.h * 0.85);
           ctx.globalAlpha = 1;
         }
       }
