@@ -331,7 +331,18 @@
     return blobs;
   }
 
-  function landField(nx, ny, blobs, noiseTable, detailTable, jaggedTable, aspect) {
+  function frameMetrics(width) {
+    const outer = Math.max(10, width * 0.018);
+    const inner = outer + Math.max(4, width * 0.008);
+    return { outer, inner };
+  }
+
+  function bannerTop(width, height) {
+    // Keep the whole ribbon below the inner decorative border, with a visible gap.
+    return frameMetrics(width).inner + Math.max(12, height * 0.028);
+  }
+
+  function landField(nx, ny, blobs, noiseTable, detailTable, jaggedTable, aspect, width, height) {
     // Strong multi-octave coast noise so shores read as jagged, not smooth potatoes.
     const n = fbm(nx * 3.4, ny * 3.0, noiseTable, 5);
     const n2 = fbm(nx * 9.5, ny * 8.5, detailTable, 4);
@@ -363,8 +374,17 @@
       const v = 1 - edge;
       if (v > best) best = v;
     }
-    const edgeDist = Math.min(nx, ny, 1 - nx, 1 - ny);
-    if (edgeDist < 0.035) best -= (0.035 - edgeDist) * 10;
+    // Force open sea between the coastline and the inner decorative border.
+    const px = nx * width;
+    const py = ny * height;
+    const edgePx = Math.min(px, py, width - px, height - py);
+    const inner = frameMetrics(width).inner;
+    const keep = inner + Math.max(14, width * 0.018);
+    const fade = Math.max(36, Math.min(width, height) * 0.07);
+    if (edgePx < keep + fade) {
+      const t = smoothstep(clamp((edgePx - keep) / fade, 0, 1));
+      best = best * t - (1 - t) * 0.62;
+    }
     return best;
   }
 
@@ -899,7 +919,7 @@
     const boxW = Math.min(width * 0.72, metrics.width + padX * 2);
     const boxH = fontSize + padY * 2;
     const bx = (width - boxW) / 2;
-    const by = height * 0.055;
+    const by = bannerTop(width, height);
     // Ribbon / banner
     ctx.fillStyle = palette.paper;
     ctx.globalAlpha = 0.94;
@@ -1013,7 +1033,7 @@
     const boxW = Math.min(width * 0.72, metrics.width + padX * 2);
     const boxH = fontSize + padY * 2;
     const bx = (width - boxW) / 2;
-    const by = height * 0.055;
+    const by = bannerTop(width, height);
     const notch = boxH * 0.28;
     return { x: bx - notch, y: by, w: boxW + notch * 2, h: boxH };
   }
@@ -1084,7 +1104,7 @@
         for (let x = 0; x < width; x++) {
           const nx = x / width;
           const ny = y / height;
-          const field = landField(nx, ny, landmasses, noiseTable, detailTable, jaggedTable, aspect);
+          const field = landField(nx, ny, landmasses, noiseTable, detailTable, jaggedTable, aspect, width, height);
           let h;
           if (field >= 0) {
             // Interior relief: add ridges so mountains form inland
@@ -1094,6 +1114,33 @@
             h = seaLevel + field * 0.5;
           }
           heightmap[y * width + x] = h;
+        }
+      }
+
+      // Keep the northern coast and map symbols out from under the title banner.
+      const titleRngEarly = makeRng(seed, "title|v3");
+      const worldNameEarly = placeName(titleRngEarly, "realm");
+      const banner = titleBannerBox(ctx, width, height, titleFor(mapType, worldNameEarly));
+      {
+        const cx = banner.x + banner.w / 2;
+        const cy = banner.y + banner.h / 2;
+        const rx = banner.w / 2 + Math.max(18, width * 0.02);
+        const ry = banner.h / 2 + Math.max(34, height * 0.06);
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < width; x++) {
+            const dx = (x + 0.5 - cx) / rx;
+            const dy = (y + 0.5 - cy) / ry;
+            const d = dx * dx + dy * dy;
+            if (d >= 1.18) continue;
+            const i = y * width + x;
+            if (d <= 1) {
+              heightmap[i] = Math.min(heightmap[i], seaLevel - 0.08);
+            } else if (heightmap[i] >= seaLevel) {
+              const t = (d - 1) / 0.18;
+              heightmap[i] = seaLevel + (heightmap[i] - seaLevel) * t;
+              if (t < 0.35) heightmap[i] = Math.min(heightmap[i], seaLevel - 0.02);
+            }
+          }
         }
       }
 
@@ -1176,29 +1223,50 @@
 
       const glyphScale = Math.max(18, width / 40);
       const symbolRng = makeRng(seed, "symbols|v4");
-      const titleRngEarly = makeRng(seed, "title|v3");
-      const worldNameEarly = placeName(titleRngEarly, "realm");
-      const banner = titleBannerBox(ctx, width, height, titleFor(mapType, worldNameEarly));
       const paperFill = palette.land[0];
+
+      const frameInner = frameMetrics(width).inner;
+      const frameSafe = frameInner + Math.max(6, width * 0.008);
 
       function clearOfFurniture(x, y, pad) {
         if (pointInRect(x, y, banner, pad)) return false;
         if (x > width * 0.84 && y > height * 0.74) return false;
         if (x < width * 0.24 && y > height * 0.84) return false;
-        const m = Math.max(16, width * 0.035);
+        const m = Math.max(frameSafe, width * 0.035);
         if (x < m || y < m || x > width - m || y > height - m) return false;
         return true;
+      }
+
+      function glyphInsideFrame(x, y, rise, drop, side) {
+        if (y - rise < frameSafe || y + drop > height - frameSafe) return false;
+        if (x - side < frameSafe || x + side > width - frameSafe) return false;
+        return true;
+      }
+
+      const bannerSymbolKeep = {
+        x: banner.x - 12,
+        y: banner.y - 8,
+        w: banner.w + 24,
+        h: banner.h + 8 + Math.max(28, height * 0.045),
+      };
+
+      function glyphHitsBanner(x, y, rise, drop, side) {
+        const box = { x: x - side, y: y - rise, w: side * 2, h: rise + drop };
+        return rectsOverlap(box, bannerSymbolKeep, 2);
       }
 
       // Mountain ranges: chains of readable triangle glyphs along inland spines.
       const rangeTarget = mapType === "island" ? 2 : mapType === "archipelago" ? 5 : 4;
       const rangeStarts = [];
       const peakMarks = [];
+      const symbolBoxes = [];
       for (let attempt = 0; attempt < 420 && rangeStarts.length < rangeTarget; attempt++) {
         const x = width * (0.12 + symbolRng() * 0.76);
         const y = height * (0.16 + symbolRng() * 0.66);
         if (!inlandAt(heightmap, width, height, seaLevel, x, y, Math.max(8, width / 70))) continue;
         if (!clearOfFurniture(x, y, glyphScale)) continue;
+        if (!glyphInsideFrame(x, y, glyphScale * 1.2 * 0.98, glyphScale * 1.2 * 0.55, glyphScale * 1.2 * 0.7)) continue;
+        if (glyphHitsBanner(x, y, glyphScale * 1.2 * 0.98, glyphScale * 1.2 * 0.55, glyphScale * 1.2 * 0.7)) continue;
         if (rangeStarts.some((q) => Math.hypot(q.x - x, q.y - y) < width * 0.16)) continue;
         rangeStarts.push({ x, y });
       }
@@ -1215,17 +1283,23 @@
           if (!inlandAt(heightmap, width, height, seaLevel, x, y, Math.max(5, width / 110))) continue;
           if (!clearOfFurniture(x, y, glyphScale * 0.7)) continue;
           const sc = glyphScale * (0.82 + symbolRng() * 0.38);
+          if (!glyphInsideFrame(x, y, sc * 0.98, sc * 0.55, sc * 0.7)) continue;
+          if (glyphHitsBanner(x, y, sc * 0.98, sc * 0.55, sc * 0.7)) continue;
           drawMountainGlyph(ctx, x, y, sc, palette.ink, paperFill);
           peakMarks.push({ x, y });
+          symbolBoxes.push({ x: x - sc * 0.66, y: y - sc * 0.96, w: sc * 1.32, h: sc * 1.46 });
           if (symbolRng() > 0.45) {
             const cx = x + (symbolRng() - 0.5) * glyphScale * 0.9;
             const cy = y + glyphScale * (0.28 + symbolRng() * 0.22);
             if (
               inlandAt(heightmap, width, height, seaLevel, cx, cy, Math.max(4, width / 140)) &&
-              clearOfFurniture(cx, cy, glyphScale * 0.45)
+              clearOfFurniture(cx, cy, glyphScale * 0.45) &&
+              glyphInsideFrame(cx, cy, sc * 0.68 * 0.98, sc * 0.68 * 0.55, sc * 0.68 * 0.7) &&
+              !glyphHitsBanner(cx, cy, sc * 0.68 * 0.98, sc * 0.68 * 0.55, sc * 0.68 * 0.7)
             ) {
               drawMountainGlyph(ctx, cx, cy, sc * 0.68, palette.ink, paperFill);
               peakMarks.push({ x: cx, y: cy });
+              symbolBoxes.push({ x: cx - sc * 0.68 * 0.66, y: cy - sc * 0.68 * 0.96, w: sc * 0.68 * 1.32, h: sc * 0.68 * 1.46 });
             }
           }
         }
@@ -1254,14 +1328,19 @@
           if (!landAt(heightmap, width, height, seaLevel, x, y)) continue;
           if (!inlandAt(heightmap, width, height, seaLevel, x, y, 3)) continue;
           if (!clearOfFurniture(x, y, treeSize * 0.6)) continue;
+          const ts = treeSize * 1.2;
+          if (!glyphInsideFrame(x, y, ts * 0.82, ts * 0.55, ts * 0.55)) continue;
+          if (glyphHitsBanner(x, y, ts * 0.82, ts * 0.55, ts * 0.55)) continue;
           if (peakMarks.some((q) => Math.hypot(q.x - x, q.y - y) < glyphScale * 0.7)) continue;
-          drawTreeGlyph(ctx, x, y, treeSize * (0.85 + symbolRng() * 0.35), palette.forest);
+          const drawnTree = treeSize * (0.85 + symbolRng() * 0.35);
+          drawTreeGlyph(ctx, x, y, drawnTree, palette.forest);
+          symbolBoxes.push({ x: x - drawnTree * 0.54, y: y - drawnTree * 0.82, w: drawnTree * 1.08, h: drawnTree * 1.36 });
         }
       }
 
       // Settlements
       const townPts = sampleLandPoints(heightmap, width, height, seaLevel, thr.mountain, symbolRng, {
-        count: mapType === "island" ? 4 : mapType === "archipelago" ? 6 : 8,
+        count: mapType === "island" ? 10 : mapType === "archipelago" ? 14 : 18,
         minH: seaLevel + 0.03,
         maxH: thr.mountain - 0.08,
         step: Math.max(8, (width / 50) | 0),
@@ -1293,15 +1372,84 @@
           }
           return { ...p, dSea };
         })
-        .sort((a, b) => a.dSea - b.dSea)
-        .slice(0, mapType === "island" ? 3 : 6);
+        .sort((a, b) => a.dSea - b.dSea);
+
+      const townScale = glyphScale * 0.85;
+      const borderInner =
+        Math.max(10, width * 0.018) + Math.max(4, width * 0.008);
+      const borderPad = borderInner + Math.max(6, width * 0.008);
+      const bannerKeep = {
+        x: banner.x - 14,
+        y: banner.y - 8,
+        w: banner.w + 28,
+        h: banner.h + 8 + Math.max(32, height * 0.055),
+      };
+
+      function townMarkBox(x, y, kind) {
+        if (kind === "keep") {
+          const k = townScale * 0.9;
+          return { x: x - k * 0.42, y: y - k * 0.62, w: k * 0.84, h: k * 1.12 };
+        }
+        const r =
+          (kind === "port"
+            ? Math.max(2.4, townScale * 0.38)
+            : Math.max(1.6, townScale * 0.22)) + 2;
+        return { x: x - r, y: y - r, w: r * 2, h: r * 2 };
+      }
+
+      function markerClear(box) {
+        if (box.x < borderPad || box.y < borderPad) return false;
+        if (box.x + box.w > width - borderPad || box.y + box.h > height - borderPad) return false;
+        if (rectsOverlap(box, bannerKeep, 2)) return false;
+        if (symbolBoxes.some((b) => rectsOverlap(box, b, 3))) return false;
+        if (box.x + box.w > width * 0.84 && box.y + box.h > height * 0.74) return false;
+        if (box.x < width * 0.24 && box.y + box.h > height * 0.84) return false;
+        return true;
+      }
+
+      function relocateTown(p, kind, placed) {
+        const step = Math.max(6, width / 120);
+        const tries = [{ x: p.x, y: p.y }];
+        for (let dist = step; dist <= step * 14; dist += step) {
+          tries.push({ x: p.x, y: p.y + dist });
+          tries.push({ x: p.x - dist * 0.7, y: p.y + dist });
+          tries.push({ x: p.x + dist * 0.7, y: p.y + dist });
+          tries.push({ x: p.x - dist, y: p.y });
+          tries.push({ x: p.x + dist, y: p.y });
+          tries.push({ x: p.x, y: p.y - dist });
+        }
+        for (const t of tries) {
+          if (!landAt(heightmap, width, height, seaLevel, t.x, t.y)) continue;
+          if (!inlandAt(heightmap, width, height, seaLevel, t.x, t.y, 3)) continue;
+          const box = townMarkBox(t.x, t.y, kind);
+          if (!markerClear(box)) continue;
+          if (placed.some((q) => Math.hypot(q.x - t.x, q.y - t.y) < Math.max(36, width / 16))) continue;
+          return { x: t.x, y: t.y, dSea: p.dSea };
+        }
+        return null;
+      }
+
+      const townLimit = mapType === "island" ? 3 : 6;
+      const placedTowns = [];
+      for (let i = 0; i < towns.length && placedTowns.length < townLimit; i++) {
+        const p = towns[i];
+        const kind = placedTowns.length === 0 ? "keep" : p.dSea < 12 ? "port" : "dot";
+        const moved = relocateTown(p, kind, placedTowns);
+        if (!moved) continue;
+        placedTowns.push({ ...moved, kind });
+      }
 
       const townLabels = [];
-      for (let i = 0; i < towns.length; i++) {
-        const p = towns[i];
-        const kind = i === 0 ? "keep" : p.dSea < 12 ? "port" : "dot";
-        drawTownMark(ctx, p.x, p.y, glyphScale * 0.85, palette.town, kind);
-        townLabels.push({ x: p.x, y: p.y, kind, name: placeName(symbolRng, "town") });
+      const debugMarkers = [];
+      const debugLabels = [];
+      for (const p of placedTowns) {
+        townLabels.push({ x: p.x, y: p.y, kind: p.kind, name: placeName(symbolRng, "town") });
+      }
+      if (!labels) {
+        for (const p of placedTowns) {
+          debugMarkers.push({ ...townMarkBox(p.x, p.y, p.kind), kind: p.kind, x0: p.x, y0: p.y });
+          drawTownMark(ctx, p.x, p.y, townScale, palette.town, p.kind);
+        }
       }
 
       // Furniture
@@ -1316,23 +1464,58 @@
       if (labels) {
         const labelRng = makeRng(seed, "labels|v3");
         const occupied = [
-          { x: banner.x - 6, y: banner.y - 6, w: banner.w + 12, h: banner.h + 12 },
+          { x: banner.x - 12, y: banner.y - 10, w: banner.w + 24, h: banner.h + Math.max(28, height * 0.04) },
           { x: width * 0.84, y: height * 0.74, w: width * 0.16, h: height * 0.26 },
           { x: width * 0.04, y: height * 0.84, w: width * 0.22, h: height * 0.14 },
         ];
-        const margin = Math.max(28, width * 0.045);
+        for (const t of townLabels) {
+          occupied.push(townMarkBox(t.x, t.y, t.kind));
+        }
+        for (const b of symbolBoxes) occupied.push(b);
+        const margin = Math.max(frameSafe + 8, width * 0.05);
 
-        function tryPlaceLabel(text, font, anchors) {
+        function labelTerrainOk(box, kind) {
+          if (kind !== "sea" && kind !== "land") return true;
+          let land = 0;
+          let sea = 0;
+          const step = 3;
+          for (let yy = box.y; yy <= box.y + box.h; yy += step) {
+            for (let xx = box.x; xx <= box.x + box.w; xx += step) {
+              const ix = Math.max(0, Math.min(width - 1, xx | 0));
+              const iy = Math.max(0, Math.min(height - 1, yy | 0));
+              if (heightmap[iy * width + ix] >= seaLevel) land++;
+              else sea++;
+            }
+          }
+          const total = Math.max(1, land + sea);
+          if (kind === "sea") return land / total <= 0.08;
+          return sea / total <= 0.35;
+        }
+
+        function tryPlaceLabel(text, font, anchors, kind) {
           ctx.font = font;
-          const tw = ctx.measureText(text).width;
+          const metrics = ctx.measureText(text);
+          const tw = metrics.width;
+          const inkLeft = metrics.actualBoundingBoxLeft || 0;
+          const inkRight = Math.max(tw, metrics.actualBoundingBoxRight || tw);
           const sizeMatch = /([\d.]+)px/.exec(font);
-          const th = sizeMatch ? Number(sizeMatch[1]) * 1.2 : 14;
+          const size = sizeMatch ? Number(sizeMatch[1]) : 12;
+          const ascent = metrics.actualBoundingBoxAscent || size * 0.8;
+          const descent = metrics.actualBoundingBoxDescent || size * 0.25;
           for (const a of anchors) {
-            const box = { x: a.x, y: a.y - th * 0.85, w: tw, h: th };
+            const baseline = a.y;
+            const box = {
+              x: a.x - inkLeft - 2,
+              y: baseline - ascent - 2,
+              w: inkLeft + inkRight + 4,
+              h: ascent + descent + 4,
+            };
             if (box.x < margin || box.y < margin || box.x + box.w > width - margin || box.y + box.h > height - margin) continue;
-            if (occupied.some((o) => rectsOverlap(box, o, 3))) continue;
+            if (occupied.some((o) => rectsOverlap(box, o, 4))) continue;
+            if (!labelTerrainOk(box, kind)) continue;
             occupied.push(box);
-            return box;
+            debugLabels.push({ ...box, text });
+            return { ...box, baseline, textX: a.x };
           }
           return null;
         }
@@ -1373,17 +1556,26 @@
                 : placeName(labelRng, "land");
           const size = c.kind === "sea" ? Math.max(12, width / 68) : Math.max(12, width / 74);
           const font = "italic " + size + 'px "Libre Baskerville", Georgia, serif';
+          ctx.font = font;
+          const nameW = ctx.measureText(name).width;
           const placed = tryPlaceLabel(name, font, [
             { x: c.x, y: c.y },
             { x: c.x, y: c.y + size * 1.6 },
             { x: c.x - 20, y: c.y + size * 2.4 },
             { x: c.x + 16, y: c.y - size * 1.4 },
-          ]);
+            { x: c.x - nameW - 8, y: c.y },
+            { x: Math.min(c.x, width - margin - nameW - 6), y: c.y },
+            { x: Math.max(margin + 4, c.x - nameW * 0.5), y: c.y + size * 1.8 },
+            { x: c.x - nameW * 0.5, y: c.y - size * 2.2 },
+            { x: c.x + size * 2.2, y: c.y + size * 0.4 },
+            { x: c.x - nameW - size * 2.2, y: c.y + size * 0.4 },
+            { x: c.x - nameW * 0.5, y: c.y + size * 3.2 },
+          ], c.kind);
           if (!placed) continue;
           ctx.font = font;
           ctx.fillStyle = c.kind === "sea" ? mixHex(palette.label, palette.ocean[2], 0.35) : palette.label;
           ctx.globalAlpha = 0.9;
-          ctx.fillText(name, placed.x, placed.y + placed.h * 0.85);
+          ctx.fillText(name, placed.textX, placed.baseline);
           ctx.globalAlpha = 1;
         }
 
@@ -1394,20 +1586,49 @@
           ctx.font = townFont;
           const tw = ctx.measureText(t.name).width;
           const placed = tryPlaceLabel(t.name, townFont, [
-            { x: t.x + 7, y: t.y - 4 },
-            { x: t.x - tw - 7, y: t.y - 4 },
-            { x: t.x + 7, y: t.y + townSize + 6 },
-            { x: t.x - tw - 7, y: t.y + townSize + 6 },
-            { x: t.x - tw / 2, y: t.y + townSize + 10 },
-            { x: t.x - tw / 2, y: t.y - townSize - 2 },
-          ]);
+            { x: t.x + 8, y: t.y - 2 },
+            { x: t.x - tw - 8, y: t.y - 2 },
+            { x: t.x + 8, y: t.y + townSize + 8 },
+            { x: t.x - tw - 8, y: t.y + townSize + 8 },
+            { x: t.x - tw / 2, y: t.y + townSize + 12 },
+            { x: t.x - tw / 2, y: t.y - townSize - 4 },
+            { x: t.x + 8, y: t.y + townSize + 18 },
+            { x: t.x - tw - 8, y: t.y + townSize + 18 },
+            { x: t.x + 8, y: t.y - townSize - 2 },
+            { x: t.x - tw - 8, y: t.y - townSize - 2 },
+          ], "town");
           if (!placed) continue;
+          debugMarkers.push({ ...townMarkBox(t.x, t.y, t.kind), kind: t.kind, x0: t.x, y0: t.y });
+          drawTownMark(ctx, t.x, t.y, townScale, palette.town, t.kind);
           ctx.font = townFont;
+          ctx.fillStyle = palette.label;
           ctx.globalAlpha = 0.92;
-          ctx.fillText(t.name, placed.x, placed.y + placed.h * 0.85);
+          ctx.fillText(t.name, placed.textX, placed.baseline);
           ctx.globalAlpha = 1;
         }
       }
+
+      let landOutside = 0;
+      let landMinEdge = 1e9;
+      const innerPx = frameMetrics(width).inner;
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          if (heightmap[y * width + x] < seaLevel) continue;
+          const edge = Math.min(x, y, width - 1 - x, height - 1 - y);
+          if (edge < landMinEdge) landMinEdge = edge;
+          if (edge < innerPx + 2) landOutside++;
+        }
+      }
+      canvas.__fmgLayout = {
+        banner,
+        markers: debugMarkers,
+        labels: debugLabels,
+        borderInner,
+        width,
+        height,
+        landOutside,
+        landMinEdge,
+      };
 
       return {
         ok: true,
