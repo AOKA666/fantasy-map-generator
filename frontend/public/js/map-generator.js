@@ -722,7 +722,7 @@
       }
     }
     ctx.restore();
-    return accepted.length;
+    return accepted;
   }
 
 
@@ -1210,7 +1210,7 @@
       ctx.putImageData(img, 0, 0);
 
       // Rivers
-      drawMeanderingRivers(ctx, {
+      const riverPaths = drawMeanderingRivers(ctx, {
         seed,
         mapType,
         style,
@@ -1255,6 +1255,82 @@
         return rectsOverlap(box, bannerSymbolKeep, 2);
       }
 
+      // River mask so labels can avoid being crossed by a river stroke.
+      const riverMask = new Uint8Array(width * height);
+      {
+        const rad = Math.max(2, Math.round(width / 380));
+        for (const pts of riverPaths || []) {
+          for (const q of pts) {
+            const cx = Math.round(q.x);
+            const cy = Math.round(q.y);
+            for (let oy = -rad; oy <= rad; oy++) {
+              for (let ox = -rad; ox <= rad; ox++) {
+                const xx = cx + ox;
+                const yy = cy + oy;
+                if (xx < 0 || yy < 0 || xx >= width || yy >= height) continue;
+                riverMask[yy * width + xx] = 1;
+              }
+            }
+          }
+        }
+      }
+      function boxHitsRiver(box, pad) {
+        const p = pad || 0;
+        const x0 = Math.max(0, Math.floor(box.x - p));
+        const y0 = Math.max(0, Math.floor(box.y - p));
+        const x1 = Math.min(width - 1, Math.ceil(box.x + box.w + p));
+        const y1 = Math.min(height - 1, Math.ceil(box.y + box.h + p));
+        for (let yy = y0; yy <= y1; yy++) {
+          for (let xx = x0; xx <= x1; xx++) {
+            if (riverMask[yy * width + xx]) return true;
+          }
+        }
+        return false;
+      }
+      // Every sampled pixel in the box (plus a margin) must be land, so the text
+      // neither crosses the coastline stroke nor spills into the sea.
+      function boxOnLand(box, pad) {
+        const p = pad || 0;
+        const step = 2;
+        for (let yy = box.y - p; yy <= box.y + box.h + p + step; yy += step) {
+          for (let xx = box.x - p; xx <= box.x + box.w + p + step; xx += step) {
+            const sx = Math.min(xx, box.x + box.w + p);
+            const sy = Math.min(yy, box.y + box.h + p);
+            if (!landAt(heightmap, width, height, seaLevel, sx, sy)) return false;
+          }
+        }
+        return true;
+      }
+      function boxInSea(box, pad) {
+        const p = pad || 0;
+        const step = 2;
+        for (let yy = box.y - p; yy <= box.y + box.h + p + step; yy += step) {
+          for (let xx = box.x - p; xx <= box.x + box.w + p + step; xx += step) {
+            const sx = Math.min(xx, box.x + box.w + p);
+            const sy = Math.min(yy, box.y + box.h + p);
+            if (landAt(heightmap, width, height, seaLevel, sx, sy)) return false;
+          }
+        }
+        return true;
+      }
+      // Mountain glyph footprint (triangle plus stroke) must sit on land.
+      function mountainOnLand(x, y, sc) {
+        const side = sc * 0.7;
+        const rise = sc * 1.0;
+        const drop = sc * 0.54;
+        const pts = [
+          [x - side, y + drop], [x + side, y + drop], [x, y - rise],
+          [x - side * 0.5, y + drop], [x + side * 0.5, y + drop],
+          [x - side * 0.5, y], [x + side * 0.5, y],
+          [x - side * 0.75, y + drop * 0.5], [x + side * 0.75, y + drop * 0.5],
+          [x, y + drop], [x - side, y + drop * 0.6], [x + side, y + drop * 0.6],
+        ];
+        for (const [px, py] of pts) {
+          if (!inlandAt(heightmap, width, height, seaLevel, px, py, 2)) return false;
+        }
+        return true;
+      }
+
       // Mountain ranges: chains of readable triangle glyphs along inland spines.
       const rangeTarget = mapType === "island" ? 2 : mapType === "archipelago" ? 5 : 4;
       const rangeStarts = [];
@@ -1285,17 +1361,22 @@
           const sc = glyphScale * (0.82 + symbolRng() * 0.38);
           if (!glyphInsideFrame(x, y, sc * 0.98, sc * 0.55, sc * 0.7)) continue;
           if (glyphHitsBanner(x, y, sc * 0.98, sc * 0.55, sc * 0.7)) continue;
-          drawMountainGlyph(ctx, x, y, sc, palette.ink, paperFill);
-          peakMarks.push({ x, y });
-          symbolBoxes.push({ x: x - sc * 0.66, y: y - sc * 0.96, w: sc * 1.32, h: sc * 1.46 });
-          if (symbolRng() > 0.45) {
+          const peakOnLand = mountainOnLand(x, y, sc);
+          if (peakOnLand) {
+            drawMountainGlyph(ctx, x, y, sc, palette.ink, paperFill);
+            peakMarks.push({ x, y });
+            symbolBoxes.push({ x: x - sc * 0.66, y: y - sc * 0.96, w: sc * 1.32, h: sc * 1.46 });
+          }
+          const wantChild = symbolRng() > 0.45;
+          if (wantChild && peakOnLand) {
             const cx = x + (symbolRng() - 0.5) * glyphScale * 0.9;
             const cy = y + glyphScale * (0.28 + symbolRng() * 0.22);
             if (
               inlandAt(heightmap, width, height, seaLevel, cx, cy, Math.max(4, width / 140)) &&
               clearOfFurniture(cx, cy, glyphScale * 0.45) &&
               glyphInsideFrame(cx, cy, sc * 0.68 * 0.98, sc * 0.68 * 0.55, sc * 0.68 * 0.7) &&
-              !glyphHitsBanner(cx, cy, sc * 0.68 * 0.98, sc * 0.68 * 0.55, sc * 0.68 * 0.7)
+              !glyphHitsBanner(cx, cy, sc * 0.68 * 0.98, sc * 0.68 * 0.55, sc * 0.68 * 0.7) &&
+              mountainOnLand(cx, cy, sc * 0.68)
             ) {
               drawMountainGlyph(ctx, cx, cy, sc * 0.68, palette.ink, paperFill);
               peakMarks.push({ x: cx, y: cy });
@@ -1423,6 +1504,7 @@
           if (!inlandAt(heightmap, width, height, seaLevel, t.x, t.y, 3)) continue;
           const box = townMarkBox(t.x, t.y, kind);
           if (!markerClear(box)) continue;
+          if (!boxOnLand(box, 3)) continue;
           if (placed.some((q) => Math.hypot(q.x - t.x, q.y - t.y) < Math.max(36, width / 16))) continue;
           return { x: t.x, y: t.y, dSea: p.dSea };
         }
@@ -1475,6 +1557,14 @@
         const margin = Math.max(frameSafe + 8, width * 0.05);
 
         function labelTerrainOk(box, kind) {
+          if (kind === "town") {
+            const onLand = boxOnLand(box, 2) && !boxHitsRiver(box, 2);
+            if (labelTerrainMode === "land") return onLand;
+            if (labelTerrainMode === "sea") return boxInSea(box, 2);
+            return onLand || boxInSea(box, 3);
+          }
+          if (kind === "land") return boxOnLand(box, 4) && !boxHitsRiver(box, 3);
+          if (kind === "sea") return boxInSea(box, 4);
           if (kind !== "sea" && kind !== "land") return true;
           let land = 0;
           let sea = 0;
@@ -1492,6 +1582,8 @@
           return sea / total <= 0.35;
         }
 
+        let labelOwner = null;
+        let labelTerrainMode = "any";
         function tryPlaceLabel(text, font, anchors, kind) {
           ctx.font = font;
           const metrics = ctx.measureText(text);
@@ -1513,11 +1605,83 @@
             if (box.x < margin || box.y < margin || box.x + box.w > width - margin || box.y + box.h > height - margin) continue;
             if (occupied.some((o) => rectsOverlap(box, o, 4))) continue;
             if (!labelTerrainOk(box, kind)) continue;
+            if (labelOwner) {
+              const dx = Math.max(box.x - labelOwner.x, 0, labelOwner.x - (box.x + box.w));
+              const dy = Math.max(box.y - labelOwner.y, 0, labelOwner.y - (box.y + box.h));
+              if (Math.hypot(dx, dy) > labelOwner.maxDist) continue;
+            }
             occupied.push(box);
             debugLabels.push({ ...box, text });
             return { ...box, baseline, textX: a.x };
           }
           return null;
+        }
+
+        const townSize = Math.max(10, width / 96);
+        const townFont = townSize + 'px "Libre Baskerville", Georgia, serif';
+        ctx.fillStyle = palette.label;
+        for (const t of townLabels) {
+          ctx.font = townFont;
+          const tw = ctx.measureText(t.name).width;
+          const own = townMarkBox(t.x, t.y, t.kind);
+          const gap = Math.max(5, townSize * 0.55);
+          const anchors = [
+            { x: t.x + own.w / 2 + gap, y: t.y + townSize * 0.35 },
+            { x: t.x - own.w / 2 - gap - tw, y: t.y + townSize * 0.35 },
+            { x: t.x - tw / 2, y: t.y + own.h / 2 + townSize + gap * 0.4 },
+            { x: t.x - tw / 2, y: t.y - own.h / 2 - gap },
+            { x: t.x + own.w / 2 + gap, y: t.y + own.h / 2 + townSize + gap * 0.4 },
+            { x: t.x - own.w / 2 - gap - tw, y: t.y + own.h / 2 + townSize + gap * 0.4 },
+            { x: t.x + own.w / 2 + gap, y: t.y - own.h / 2 - gap },
+            { x: t.x - own.w / 2 - gap - tw, y: t.y - own.h / 2 - gap },
+          ];
+          const stepA = Math.max(4, townSize * 0.45);
+          for (let ring = 1; ring <= 4; ring++) {
+            const d = ring * stepA;
+            anchors.push({ x: t.x + own.w / 2 + gap + d, y: t.y + townSize * 0.35 });
+            anchors.push({ x: t.x - own.w / 2 - gap - tw - d, y: t.y + townSize * 0.35 });
+            anchors.push({ x: t.x - tw / 2, y: t.y + own.h / 2 + townSize + gap * 0.4 + d });
+            anchors.push({ x: t.x - tw / 2, y: t.y - own.h / 2 - gap - d });
+            anchors.push({ x: t.x + own.w / 2 + gap, y: t.y + own.h / 2 + townSize + gap * 0.4 + d });
+            anchors.push({ x: t.x - own.w / 2 - gap - tw, y: t.y + own.h / 2 + townSize + gap * 0.4 + d });
+            anchors.push({ x: t.x + own.w / 2 + gap, y: t.y - own.h / 2 - gap - d });
+            anchors.push({ x: t.x - own.w / 2 - gap - tw, y: t.y - own.h / 2 - gap - d });
+            anchors.push({ x: t.x - tw / 2 + d * 1.5, y: t.y + own.h / 2 + townSize + gap * 0.4 + d * 0.5 });
+            anchors.push({ x: t.x - tw / 2 - d * 1.5, y: t.y + own.h / 2 + townSize + gap * 0.4 + d * 0.5 });
+          }
+          // Long names beside a coast often straddle it; step farther out so the
+          // whole name can sit fully on land or fully in the sea, still near the marker.
+          for (let k = 1; k <= 8; k++) {
+            const d = tw * 0.18 * k + townSize * 0.6 * k;
+            anchors.push({ x: t.x - own.w / 2 - gap - tw - d, y: t.y + townSize * 0.35 });
+            anchors.push({ x: t.x + own.w / 2 + gap + d, y: t.y + townSize * 0.35 });
+            anchors.push({ x: t.x - tw / 2, y: t.y - own.h / 2 - gap - d });
+            anchors.push({ x: t.x - tw / 2, y: t.y + own.h / 2 + townSize + gap * 0.4 + d });
+            anchors.push({ x: t.x - tw / 2 - d * 0.6, y: t.y - own.h / 2 - gap - d * 0.7 });
+            anchors.push({ x: t.x - tw / 2 + d * 0.6, y: t.y - own.h / 2 - gap - d * 0.7 });
+            anchors.push({ x: t.x - tw / 2 - d * 0.6, y: t.y + own.h / 2 + townSize + gap * 0.4 + d * 0.7 });
+            anchors.push({ x: t.x - tw / 2 + d * 0.6, y: t.y + own.h / 2 + townSize + gap * 0.4 + d * 0.7 });
+          }
+          // Prefer a spot on land beside the marker. Only if none exists, allow a
+          // label fully in the sea, and only when it stays close to the marker.
+          labelTerrainMode = "land";
+          labelOwner = { x: t.x, y: t.y, maxDist: Math.max(townSize * 3.2, tw + townSize * 2.5) };
+          let placed = tryPlaceLabel(t.name, townFont, anchors, "town");
+          if (!placed) {
+            labelTerrainMode = "sea";
+            labelOwner = { x: t.x, y: t.y, maxDist: townSize * 5.0 };
+            placed = tryPlaceLabel(t.name, townFont, anchors, "town");
+          }
+          labelTerrainMode = "any";
+          labelOwner = null;
+          if (!placed) continue;
+          debugMarkers.push({ ...townMarkBox(t.x, t.y, t.kind), kind: t.kind, x0: t.x, y0: t.y });
+          drawTownMark(ctx, t.x, t.y, townScale, palette.town, t.kind);
+          ctx.font = townFont;
+          ctx.fillStyle = palette.label;
+          ctx.globalAlpha = 0.92;
+          ctx.fillText(t.name, placed.textX, placed.baseline);
+          ctx.globalAlpha = 1;
         }
 
         const candidates = [];
@@ -1570,6 +1734,24 @@
             { x: c.x + size * 2.2, y: c.y + size * 0.4 },
             { x: c.x - nameW - size * 2.2, y: c.y + size * 0.4 },
             { x: c.x - nameW * 0.5, y: c.y + size * 3.2 },
+            { x: c.x - nameW * 0.5, y: c.y + size * 4.6 },
+            { x: c.x - nameW * 0.5, y: c.y - size * 3.6 },
+            { x: c.x + size * 3.5, y: c.y + size * 1.8 },
+            { x: c.x - nameW - size * 3.5, y: c.y + size * 1.8 },
+            { x: c.x + size * 3.5, y: c.y - size * 1.2 },
+            { x: c.x - nameW - size * 3.5, y: c.y - size * 1.2 },
+            { x: c.x - nameW * 0.5 + size * 3, y: c.y + size * 3.2 },
+            { x: c.x - nameW * 0.5 - size * 3, y: c.y + size * 3.2 },
+            { x: c.x - nameW * 0.5, y: c.y + size * 6.2 },
+            { x: c.x - nameW * 0.5, y: c.y - size * 5.4 },
+            { x: c.x + size * 5.5, y: c.y + size * 0.4 },
+            { x: c.x - nameW - size * 5.5, y: c.y + size * 0.4 },
+            { x: c.x + size * 5.5, y: c.y + size * 3.4 },
+            { x: c.x - nameW - size * 5.5, y: c.y + size * 3.4 },
+            { x: c.x + size * 5.5, y: c.y - size * 2.6 },
+            { x: c.x - nameW - size * 5.5, y: c.y - size * 2.6 },
+            { x: c.x - nameW * 0.5 + size * 4, y: c.y + size * 6.2 },
+            { x: c.x - nameW * 0.5 - size * 4, y: c.y + size * 6.2 },
           ], c.kind);
           if (!placed) continue;
           ctx.font = font;
@@ -1579,33 +1761,6 @@
           ctx.globalAlpha = 1;
         }
 
-        const townSize = Math.max(10, width / 96);
-        const townFont = townSize + 'px "Libre Baskerville", Georgia, serif';
-        ctx.fillStyle = palette.label;
-        for (const t of townLabels) {
-          ctx.font = townFont;
-          const tw = ctx.measureText(t.name).width;
-          const placed = tryPlaceLabel(t.name, townFont, [
-            { x: t.x + 8, y: t.y - 2 },
-            { x: t.x - tw - 8, y: t.y - 2 },
-            { x: t.x + 8, y: t.y + townSize + 8 },
-            { x: t.x - tw - 8, y: t.y + townSize + 8 },
-            { x: t.x - tw / 2, y: t.y + townSize + 12 },
-            { x: t.x - tw / 2, y: t.y - townSize - 4 },
-            { x: t.x + 8, y: t.y + townSize + 18 },
-            { x: t.x - tw - 8, y: t.y + townSize + 18 },
-            { x: t.x + 8, y: t.y - townSize - 2 },
-            { x: t.x - tw - 8, y: t.y - townSize - 2 },
-          ], "town");
-          if (!placed) continue;
-          debugMarkers.push({ ...townMarkBox(t.x, t.y, t.kind), kind: t.kind, x0: t.x, y0: t.y });
-          drawTownMark(ctx, t.x, t.y, townScale, palette.town, t.kind);
-          ctx.font = townFont;
-          ctx.fillStyle = palette.label;
-          ctx.globalAlpha = 0.92;
-          ctx.fillText(t.name, placed.textX, placed.baseline);
-          ctx.globalAlpha = 1;
-        }
       }
 
       let landOutside = 0;
