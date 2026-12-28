@@ -1386,6 +1386,26 @@
         }
       }
 
+      // Tree glyph footprint (canopy plus trunk) must sit on land, same rule as mountains.
+      function treeOnLand(x, y, s) {
+        const side = s * 0.54;
+        const rise = s * 0.82;
+        const drop = s * 0.54;
+        const pts = [
+          [x, y - rise], [x - side, y + drop], [x + side, y + drop],
+          [x - side, y + drop * 0.5], [x + side, y + drop * 0.5],
+          [x - side, y - rise * 0.1], [x + side, y - rise * 0.1],
+          [x - side * 0.8, y - rise * 0.45], [x + side * 0.8, y - rise * 0.45],
+          [x - side * 0.5, y + drop], [x + side * 0.5, y + drop],
+          [x - side, y + drop * 0.15], [x + side, y + drop * 0.15],
+          [x, y + drop],
+        ];
+        for (const [px, py] of pts) {
+          if (!inlandAt(heightmap, width, height, seaLevel, px, py, 2)) return false;
+        }
+        return true;
+      }
+
       // Forest clusters: groups of small filled tree glyphs on land.
       const forestTarget = mapType === "island" ? 4 : mapType === "archipelago" ? 6 : 7;
       const forestCenters = [];
@@ -1414,6 +1434,11 @@
           if (glyphHitsBanner(x, y, ts * 0.82, ts * 0.55, ts * 0.55)) continue;
           if (peakMarks.some((q) => Math.hypot(q.x - x, q.y - y) < glyphScale * 0.7)) continue;
           const drawnTree = treeSize * (0.85 + symbolRng() * 0.35);
+          if (!treeOnLand(x, y, drawnTree)) {
+            // Keep the footprint reserved so towns and labels placed later stay put.
+            symbolBoxes.push({ x: x - drawnTree * 0.54, y: y - drawnTree * 0.82, w: drawnTree * 1.08, h: drawnTree * 1.36 });
+            continue;
+          }
           drawTreeGlyph(ctx, x, y, drawnTree, palette.forest);
           symbolBoxes.push({ x: x - drawnTree * 0.54, y: y - drawnTree * 0.82, w: drawnTree * 1.08, h: drawnTree * 1.36 });
         }
@@ -1667,10 +1692,60 @@
           labelTerrainMode = "land";
           labelOwner = { x: t.x, y: t.y, maxDist: Math.max(townSize * 3.2, tw + townSize * 2.5) };
           let placed = tryPlaceLabel(t.name, townFont, anchors, "town");
+          let seaFallback = false;
           if (!placed) {
             labelTerrainMode = "sea";
             labelOwner = { x: t.x, y: t.y, maxDist: townSize * 5.0 };
             placed = tryPlaceLabel(t.name, townFont, anchors, "town");
+            labelTerrainMode = "any";
+            labelOwner = null;
+            seaFallback = !!placed;
+          }
+          if (seaFallback) {
+            // The name would land in the sea. Undo that placement and look for a
+            // nearby land spot first. Towns that had no label spot at all stay hidden.
+            const oi = occupied.lastIndexOf(occupied.find((o) => o.x === placed.x && o.y === placed.y && o.w === placed.w && o.h === placed.h));
+            if (oi >= 0) occupied.splice(oi, 1);
+            for (let di = debugLabels.length - 1; di >= 0; di--) {
+              const o = debugLabels[di];
+              if (o.text === t.name && o.x === placed.x && o.y === placed.y) { debugLabels.splice(di, 1); break; }
+            }
+            const seaPlaced = placed;
+            placed = null;
+            // The fixed anchors can miss a nearby land pocket (a diagonal shelf
+            // beside a coastal marker). Scan a small grid around the marker for a
+            // free spot fully on land before allowing the name into the sea.
+            ctx.font = townFont;
+            const gm = ctx.measureText(t.name);
+            const gInkLeft = gm.actualBoundingBoxLeft || 0;
+            const gInkRight = Math.max(tw, gm.actualBoundingBoxRight || tw);
+            const gAscent = gm.actualBoundingBoxAscent || townSize * 0.8;
+            const gDescent = gm.actualBoundingBoxDescent || townSize * 0.25;
+            const gMax = Math.max(townSize * 3.2, tw + townSize * 2.5);
+            const gStep = 3;
+            let best = null;
+            for (let by = t.y - gMax - townSize * 2; by <= t.y + gMax + townSize * 2; by += gStep) {
+              for (let bx = t.x - gMax - tw - townSize * 2; bx <= t.x + gMax + townSize * 2; bx += gStep) {
+                const box = { x: bx, y: by, w: gInkLeft + gInkRight + 4, h: gAscent + gDescent + 4 };
+                if (box.x < margin || box.y < margin || box.x + box.w > width - margin || box.y + box.h > height - margin) continue;
+                if (occupied.some((o) => rectsOverlap(box, o, 4))) continue;
+                if (!boxOnLand(box, 2) || boxHitsRiver(box, 2)) continue;
+                const dx = Math.max(box.x - t.x, 0, t.x - (box.x + box.w));
+                const dy = Math.max(box.y - t.y, 0, t.y - (box.y + box.h));
+                const dist = Math.hypot(dx, dy);
+                if (dist > gMax) continue;
+                if (!best || dist < best.dist) best = { dist, box };
+              }
+            }
+            if (best) {
+              occupied.push(best.box);
+              debugLabels.push({ ...best.box, text: t.name });
+              placed = { ...best.box, baseline: best.box.y + gAscent + 2, textX: best.box.x + gInkLeft + 2 };
+            } else {
+              occupied.push(seaPlaced);
+              debugLabels.push({ x: seaPlaced.x, y: seaPlaced.y, w: seaPlaced.w, h: seaPlaced.h, text: t.name });
+              placed = seaPlaced;
+            }
           }
           labelTerrainMode = "any";
           labelOwner = null;
