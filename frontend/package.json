@@ -1,0 +1,10 @@
+{
+  "name": "fantasy-map-generator-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Local static frontend for Fantasy Map Generator",
+  "scripts": {
+    "start": "node ../backend/src/local-server.mjs",
+    "serve": "node ../backend/src/local-server.mjs"
+  }
+}

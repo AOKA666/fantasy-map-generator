@@ -1,0 +1,17 @@
+{
+  "note": "Read-only MVP entitlement constants. No business API. payments closed.",
+  "payments_enabled": false,
+  "plan": "free",
+  "paid_entitlements": [],
+  "requires_account": false,
+  "requires_payment_for_download": false,
+  "credits_enabled": false,
+  "watermark_on_download": false,
+  "download_formats": [
+    "png"
+  ],
+  "checkout_routes": [],
+  "pricing_page_enabled": false,
+  "business_api": false,
+  "endpoints": []
+}

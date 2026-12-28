@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fantasy Map Generator – Free World Maps, No Signup</title>
+  <meta name="description" content="Generate a fantasy world map in your browser. Pick a seed and style, then download a PNG. Free, no signup, no watermark." />
+  
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../../css/design-system.css" />
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="brand" href="../index.html"><img src="../../assets/logo.svg" width="28" height="28" alt="" /><span class="brand__name">Fantasy Map Generator</span></a>
+    <nav aria-label="Page sections">
+      <ul class="nav-anchors">
+        <li><a href="../index.html#how-it-works">How it works</a></li>
+        <li><a href="../index.html#faq">FAQ</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="tool-hero">
+    <div class="tool-hero__intro">
+      <h1>Fantasy Map Generator</h1>
+      <p class="lede">Create a fantasy world map in one click. Change the seed or style until it fits your story, then download it.</p>
+    </div>
+    <div class="tool-stage">
+      <aside class="control-panel" aria-label="Map controls">
+  <p class="control-panel__title">Map controls</p>
+  <div class="field">
+    <label for="seed">Seed</label>
+    <div class="seed-row">
+      <input id="seed" type="text" value="ORRIS4821" placeholder="Letters and numbers" maxlength="32" disabled aria-invalid="false"  />
+      <button type="button" class="btn btn--ghost" aria-label="Random seed" title="Random seed" disabled>Random seed</button>
+      <button type="button" class="btn btn--ghost" disabled>Copy seed</button>
+    </div>
+    <span class="hint">Letters and numbers</span>
+  </div>
+  <div class="field">
+    <label for="mapType">Map type</label>
+    <select id="mapType" disabled>
+      <option selected>World</option>
+      <option>Continent</option>
+      <option>Island</option>
+      <option>Archipelago</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="style">Style</label>
+    <select id="style" disabled>
+      <option selected>Parchment</option>
+      <option>Ink</option>
+      <option>Atlas</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="size">Size</label>
+    <select id="size" disabled>
+      <option selected>Standard</option>
+      <option>Large</option>
+    </select>
+  </div>
+  <div class="btn-row">
+    <button type="button" class="btn btn--secondary" disabled>New map</button>
+  </div>
+  <button type="button" class="btn btn--primary btn--block btn--download" disabled>Preparing your PNG…</button>
+  <p class="assist">Free, no signup, no watermark.</p>
+  <p class="seed-display">Seed: ORRIS4821</p>
+</aside>
+      <div class="map-panel">
+  <div class="map-panel__canvas"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-label="Generated fantasy world map" id="fmg-map">
+  <defs>
+    <filter id="paperGrain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" result="noise"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.85  0 0 0 0 0.78  0 0 0 0 0.65  0 0 0 0.08 0" result="grain"/>
+      <feBlend in="SourceGraphic" in2="grain" mode="multiply"/>
+    </filter>
+    <linearGradient id="oceanGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6A8B96"/>
+      <stop offset="55%" stop-color="#547A86"/>
+      <stop offset="100%" stop-color="#3E5C66"/>
+    </linearGradient>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#8B7355" stroke-width="0.6" opacity="0.35"/>
+    </pattern>
+  </defs>
+
+  <!-- Parchment ocean -->
+  <rect width="960" height="640" fill="url(#oceanGrad)"/>
+  <rect width="960" height="640" fill="#DFD2B8" opacity="0.18" filter="url(#paperGrain)"/>
+
+  <!-- Decorative border -->
+  <rect x="14" y="14" width="932" height="612" fill="none" stroke="#C9B896" stroke-width="2" opacity="0.7"/>
+  <rect x="22" y="22" width="916" height="596" fill="none" stroke="#A68B5B" stroke-width="1" opacity="0.45"/>
+
+  <!-- Western continent: Eldara -->
+  <path d="M118,210 C140,150 190,120 250,130 C310,140 340,180 360,230 C380,290 350,340 300,360 C250,380 190,370 150,330 C110,290 100,250 118,210 Z"
+        fill="#C9B896" stroke="#8B7355" stroke-width="1.5"/>
+  <path d="M160,240 C180,200 230,190 270,220 C290,250 270,290 230,300 C190,310 150,280 160,240 Z"
+        fill="#DFD2B8" opacity="0.55"/>
+  <!-- mountains -->
+  <path d="M200,230 L215,200 L230,230 Z M230,225 L248,188 L265,225 Z M255,235 L270,205 L285,235 Z"
+        fill="none" stroke="#5C5348" stroke-width="1.4"/>
+  <path d="M210,255 C230,250 250,260 255,280" fill="none" stroke="#4A6E78" stroke-width="1.2"/>
+
+  <!-- Central isles -->
+  <path d="M420,280 C435,255 470,255 485,275 C500,300 480,330 450,335 C420,340 405,305 420,280 Z"
+        fill="#C9B896" stroke="#8B7355" stroke-width="1.4"/>
+  <path d="M500,310 C512,295 535,298 542,315 C548,332 530,348 512,345 C494,342 488,325 500,310 Z"
+        fill="#C9B896" stroke="#8B7355" stroke-width="1.2"/>
+  <path d="M455,360 C465,348 485,350 490,365 C495,380 475,390 460,385 C445,380 445,370 455,360 Z"
+        fill="#C9B896" stroke="#8B7355" stroke-width="1.1"/>
+
+  <!-- Eastern continent: Vossland -->
+  <path d="M560,160 C620,130 700,140 760,180 C820,220 840,290 810,350 C780,410 700,440 640,420 C580,400 540,340 545,280 C550,220 530,180 560,160 Z"
+        fill="#C9B896" stroke="#8B7355" stroke-width="1.5"/>
+  <path d="M620,220 C660,200 720,220 740,270 C750,310 720,350 670,355 C620,360 590,310 600,265 C605,235 600,230 620,220 Z"
+        fill="#DFD2B8" opacity="0.5"/>
+  <path d="M650,250 L668,215 L685,250 Z M685,245 L705,200 L725,245 Z M700,260 L715,230 L730,260 Z"
+        fill="none" stroke="#5C5348" stroke-width="1.4"/>
+  <path d="M640,300 C680,290 720,310 735,340" fill="none" stroke="#4A6E78" stroke-width="1.3"/>
+  <path d="M600,360 C630,350 660,365 680,390" fill="none" stroke="#4A6E78" stroke-width="1.1"/>
+
+  <!-- Northern ice cape -->
+  <path d="M300,70 C360,50 480,45 560,70 C540,95 480,105 420,100 C360,95 320,90 300,70 Z"
+        fill="#DFD2B8" stroke="#8B7355" stroke-width="1.2" opacity="0.95"/>
+
+  <!-- Southern archipelago -->
+  <ellipse cx="300" cy="500" rx="38" ry="22" fill="#C9B896" stroke="#8B7355" stroke-width="1.1"/>
+  <ellipse cx="360" cy="530" rx="28" ry="16" fill="#C9B896" stroke="#8B7355" stroke-width="1.1"/>
+  <ellipse cx="250" cy="540" rx="22" ry="14" fill="#C9B896" stroke="#8B7355" stroke-width="1"/>
+  <ellipse cx="400" cy="505" rx="16" ry="10" fill="#C9B896" stroke="#8B7355" stroke-width="1"/>
+
+  <!-- Hatch mountains zone -->
+  <path d="M640,230 C680,210 720,230 735,270 C720,250 680,240 640,230 Z" fill="url(#hatch)"/>
+
+  <!-- Compass rose -->
+  <g transform="translate(860,560)" opacity="0.85">
+    <circle r="28" fill="none" stroke="#A68B5B" stroke-width="1.2"/>
+    <circle r="22" fill="none" stroke="#C9B896" stroke-width="0.8"/>
+    <path d="M0,-22 L5,0 L0,22 L-5,0 Z" fill="#9C2F2F"/>
+    <path d="M-22,0 L0,-5 L22,0 L0,5 Z" fill="#1F1A14" opacity="0.7"/>
+    <text y="-32" text-anchor="middle" font-family="Libre Baskerville, Georgia, serif" font-size="10" fill="#1F1A14">N</text>
+  </g>
+
+  <!-- Scale bar -->
+  <g transform="translate(60,580)" opacity="0.8">
+    <line x1="0" y1="0" x2="120" y2="0" stroke="#1F1A14" stroke-width="1.5"/>
+    <line x1="0" y1="-4" x2="0" y2="4" stroke="#1F1A14" stroke-width="1.5"/>
+    <line x1="60" y1="-3" x2="60" y2="3" stroke="#1F1A14" stroke-width="1"/>
+    <line x1="120" y1="-4" x2="120" y2="4" stroke="#1F1A14" stroke-width="1.5"/>
+    <text x="60" y="16" text-anchor="middle" font-family="Libre Baskerville, Georgia, serif" font-size="10" fill="#5C5348">100 leagues</text>
+  </g>
+
+  <!-- Place labels (original invented names) -->
+  <g font-family="Libre Baskerville, Georgia, serif" fill="#2A2218">
+    <text x="210" y="195" font-size="15" font-style="italic">Eldara</text>
+    <text x="195" y="320" font-size="11">Thornmere</text>
+    <text x="430" y="275" font-size="11" font-style="italic">The Shatter Isles</text>
+    <text x="655" y="185" font-size="15" font-style="italic">Vossland</text>
+    <text x="680" y="320" font-size="11">Greyhaven</text>
+    <text x="620" y="400" font-size="11">Saltmarch</text>
+    <text x="400" y="85" font-size="11">Frostcap</text>
+    <text x="300" y="490" font-size="10">Pearl Keys</text>
+    <text x="470" y="200" font-size="10" fill="#3E5C66" font-style="italic">Sea of Glass</text>
+    <text x="150" y="450" font-size="10" fill="#3E5C66" font-style="italic">Western Reach</text>
+  </g>
+
+  <!-- Title cartouche -->
+  <g transform="translate(48,48)">
+    <rect x="0" y="0" width="168" height="46" rx="2" fill="#FBF6EC" stroke="#A68B5B" stroke-width="1" opacity="0.92"/>
+    <text x="84" y="20" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="13" fill="#1F1A14">World of Orris</text>
+    <text x="84" y="36" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="9" fill="#5C5348">Seed ORRIS4821 · Parchment</text>
+  </g>
+</svg>
+</div>
+  <div class="map-panel__badge">Generated fantasy world map</div>
+  <div class="map-overlay" role="status"><div><div class="spinner" aria-hidden="true"></div>Preparing your PNG…</div></div>
+</div>
+    </div>
+  </div>
+<section class="section" id="how-it-works" aria-labelledby="how-heading">
+  <h2 id="how-heading">How it works</h2>
+  <div class="how-steps">
+    <article class="how-step">
+      <h3>Generate a world map</h3>
+      <p>Open the page and a fantasy world map is ready, with land, oceans, coastlines and place names.</p>
+    </article>
+    <article class="how-step">
+      <h3>Try new seeds, map types and styles</h3>
+      <p>Click New map for a different layout, or type a seed to bring back a map you liked. Switch the map type or style to change the look.</p>
+    </article>
+    <article class="how-step">
+      <h3>Download your map as a PNG</h3>
+      <p>Click Download PNG to save the map to your device. The file matches what you see on the page.</p>
+    </article>
+  </div>
+</section>
+  
+<section class="section" id="faq" aria-labelledby="faq-heading">
+  <h2 id="faq-heading">FAQ</h2>
+  <div class="faq-list">
+    <article class="faq-item">
+      <h3>Can I create fantasy maps online for free?</h3>
+      <p>Yes. You can generate a fantasy world map on this page and download it as a PNG for free, with no signup and no watermark.</p>
+    </article>
+    <article class="faq-item">
+      <h3>How do I create my own fantasy map?</h3>
+      <p>Open this page and a map is generated for you. Click New map or change the seed to get a different layout, choose a map type and style, then click Download PNG to save it.</p>
+    </article>
+    <article class="faq-item">
+      <h3>Can I get the same map again?</h3>
+      <p>Yes. Enter the same seed with the same map type, style and size, and the generator creates the same map again. Use Copy seed to keep the seed for later.</p>
+    </article>
+    <article class="faq-item">
+      <h3>Do I need an account?</h3>
+      <p>No. You can generate and download maps without creating an account or signing in.</p>
+    </article>
+    <article class="faq-item">
+      <h3>Can I use this fantasy map generator on my phone?</h3>
+      <p>Yes. The generator is built to work in mobile browsers as well as on desktop, so you can generate a map and download the PNG from your phone.</p>
+    </article>
+    <article class="faq-item">
+      <h3>Does this site save the maps I make?</h3>
+      <p>No. Maps are generated in your browser and are not uploaded to this site's servers. Download any map you want to keep.</p>
+    </article>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <ul class="footer-links">
+      <li><a href="../privacy.html">Privacy</a></li>
+      <li><a href="../terms.html">Terms</a></li>
+      <li><a href="../contact.html">Contact</a></li>
+    </ul>
+    <p class="footer-disclaimer">Not affiliated with Azgaar's Fantasy Map Generator or Inkarnate.</p>
+  </div>
+</footer>
+</body>
+</html>

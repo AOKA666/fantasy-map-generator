@@ -1,0 +1,14 @@
+{
+  "name": "fantasy-map-generator-backend",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Local static route server for Fantasy Map Generator MVP (no business API).",
+  "type": "module",
+  "scripts": {
+    "start": "node src/local-server.mjs",
+    "start:local": "node src/local-server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

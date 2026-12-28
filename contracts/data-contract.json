@@ -1,0 +1,158 @@
+{
+  "contract": "fantasy-map-generator-data-contract",
+  "status": "pipeline_contract_for_local_implementation",
+  "source": "prd/data-contract.md",
+  "research": "C_WATCH / NO_CLEAN_NEW_WORD_TODAY",
+  "main_keyword": "Fantasy Map Generator",
+  "not": [
+    "BUILD_NOW",
+    "launch authorization",
+    "payments authorization",
+    "Data Contract launch approval"
+  ],
+  "payments_enabled": false,
+  "generation": {
+    "where": "browser",
+    "method": "procedural",
+    "ai_image_generation": false,
+    "business_api": false,
+    "uploads_user_maps": false,
+    "open_page_shows_map": true,
+    "must_not_require_generate_click": true
+  },
+  "GeneratorInput": {
+    "seed": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]{1,32}$",
+      "min_length": 1,
+      "max_length": 32,
+      "default": "random",
+      "invalid": "fallback_to_default_and_show_hint",
+      "invalid_message": "Use 1 to 32 letters or numbers for the seed."
+    },
+    "mapType": {
+      "type": "enum",
+      "values": [
+        "world",
+        "continent",
+        "island",
+        "archipelago"
+      ],
+      "default": "world",
+      "values_status": "pending",
+      "note": "PRD candidate set. Design labels World / Continent / Island / Archipelago are placeholders, not frozen copy.",
+      "invalid": "fallback_to_default_and_show_hint",
+      "invalid_message": "That option is not available. The default was used instead."
+    },
+    "style": {
+      "type": "enum",
+      "values": [
+        "parchment",
+        "ink",
+        "atlas"
+      ],
+      "default": "parchment",
+      "values_status": "pending",
+      "note": "PRD examples, 2-4 own presets. Names and count remain pending. Do not copy competitor implementations.",
+      "invalid": "fallback_to_default_and_show_hint",
+      "invalid_message": "That option is not available. The default was used instead."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "standard",
+        "large"
+      ],
+      "default": "standard",
+      "pixels": null,
+      "pixels_status": "pending",
+      "large_width_suggestion_px": 2048,
+      "large_width_suggestion_status": "suggestion_not_confirmed",
+      "invalid": "fallback_to_default_and_show_hint"
+    },
+    "labels": {
+      "type": "boolean",
+      "default": true,
+      "ui_control_required": false,
+      "note": "PRD field. No frozen control label requires a labels toggle in the design."
+    }
+  },
+  "GeneratedMap": {
+    "seed": "string",
+    "input": "GeneratorInput",
+    "width": "number",
+    "height": "number",
+    "renderTarget": "canvas_or_svg",
+    "features": "in_memory_only",
+    "isPlaceholder": false,
+    "placeholder_must_not_count_as_result": true,
+    "failure_must_not_download_placeholder_as_success": true
+  },
+  "DownloadResult": {
+    "format": "png",
+    "svg": "p1_not_mvp",
+    "filename": "fantasy-map-<seed>.png",
+    "watermark": false,
+    "matches_current_canvas": true,
+    "requires_account": false,
+    "requires_payment": false,
+    "credits": false
+  },
+  "local_storage": {
+    "mvp_required": false,
+    "p1_key": "fmg:last-input",
+    "stores_personal_identity": false
+  },
+  "server": {
+    "business_api": false,
+    "endpoints": []
+  },
+  "analytics": {
+    "selected": false,
+    "do_not_install_until_selected": true,
+    "events_for_later": [
+      {
+        "name": "map_generated",
+        "params": [
+          "mapType",
+          "style",
+          "trigger"
+        ]
+      },
+      {
+        "name": "map_downloaded",
+        "params": [
+          "format",
+          "size"
+        ]
+      },
+      {
+        "name": "seed_copied",
+        "params": []
+      },
+      {
+        "name": "generation_failed",
+        "params": [
+          "reason"
+        ]
+      }
+    ],
+    "do_not_collect_personal_identity": true
+  },
+  "place_names": {
+    "source": "procedural_syllables_unless_licensed_list_confirmed",
+    "third_party_list_license": null,
+    "third_party_list_license_status": "pending",
+    "must_not_copy_competitor_name_data": true
+  },
+  "entitlement": {
+    "plan": "free",
+    "paid_entitlements": [],
+    "requires_account": false,
+    "requires_payment_for_download": false,
+    "credits_enabled": false,
+    "watermark_on_download": false,
+    "pricing_page_enabled": false
+  },
+  "seed_fixtures": []
+}

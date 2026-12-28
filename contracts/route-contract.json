@@ -1,0 +1,97 @@
+{
+  "contract": "fantasy-map-generator-route-contract",
+  "status": "pipeline_contract_for_local_implementation",
+  "source": [
+    "prd/route-contract.md",
+    "compliance/legal-route-contract.md"
+  ],
+  "domain": null,
+  "canonical": "relative only until domain is confirmed; placeholder https://[DOMAIN]/ may remain in drafts",
+  "research": "C_WATCH / NO_CLEAN_NEW_WORD_TODAY",
+  "main_keyword": "Fantasy Map Generator",
+  "pages": [
+    {
+      "path": "/",
+      "http": 200,
+      "index": true,
+      "required": true,
+      "purpose": "tool homepage"
+    },
+    {
+      "path": "/privacy",
+      "http": 200,
+      "index": true,
+      "required": true,
+      "draft": true
+    },
+    {
+      "path": "/terms",
+      "http": 200,
+      "index": true,
+      "required": true,
+      "draft": true
+    },
+    {
+      "path": "/contact",
+      "http": 200,
+      "index": true,
+      "required": true,
+      "email_until_domain": null,
+      "draft": true
+    },
+    {
+      "path": "/robots.txt",
+      "http": 200,
+      "required": true
+    },
+    {
+      "path": "/sitemap.xml",
+      "http": 200,
+      "required": true,
+      "includes": [
+        "/",
+        "/privacy",
+        "/terms",
+        "/contact"
+      ]
+    },
+    {
+      "path": "unmatched",
+      "http": 404,
+      "index": false,
+      "required": true,
+      "soft_404_forbidden": true
+    }
+  ],
+  "optional_p1": {
+    "share_query": "/?seed=<seed>&type=<type>&style=<style>&size=<size>",
+    "canonical": "/",
+    "required_for_mvp": false
+  },
+  "trailing_slash": "no trailing slash; /privacy/ redirects to /privacy",
+  "not_built_now": [
+    "/cookies",
+    "/refund"
+  ],
+  "forbidden_pages": [
+    "/pricing",
+    "/login",
+    "/signup",
+    "/checkout",
+    "/account",
+    "/fantasy-city-map-generator",
+    "/fantasy-world-map-generator",
+    "/fantasy-map-maker",
+    "/fantasy-map-creator",
+    "/dnd-map-generator",
+    "/azgaar",
+    "/inkarnate"
+  ],
+  "footer_links": [
+    "/privacy",
+    "/terms",
+    "/contact"
+  ],
+  "public_email": null,
+  "public_email_rule": "only the site's own hello@domain after the domain is decided"
+}

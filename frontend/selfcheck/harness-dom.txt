@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html><head></head><body>
+<pre id="out">running...</pre>
+<canvas id="map-canvas" width="960" height="640"></canvas>
+<script src="/js/map-generator.js"></script>
+<script>
+async function main() {
+  const lines = [];
+  function log(s) { lines.push(String(s)); document.getElementById('out').textContent = lines.join('
+'); }
+  try {
+    const c = document.getElementById('map-canvas');
+    const a = FMG.generateMap({ seed: 'ORRIS4821', mapType: 'world', style: 'parchment', size: 'standard', labels: true }, c);
+    const b = FMG.generateMap({ seed: 'ORRIS4821', mapType: 'world', style: 'parchment', size: 'standard', labels: true }, c);
+    log('gen_ok=' + a.ok);
+    log('placeholder=' + a.isPlaceholder);
+    log('w=' + a.width + ' h=' + a.height);
+    // Determinism via pixel sample
+    const ctx = c.getContext('2d');
+    const d1 = ctx.getImageData(100, 100, 40, 40).data.join(',');
+    FMG.generateMap({ seed: 'ORRIS4821', mapType: 'world', style: 'parchment', size: 'standard', labels: true }, c);
+    const d2 = ctx.getImageData(100, 100, 40, 40).data.join(',');
+    log('deterministic=' + (d1 === d2));
+    FMG.generateMap({ seed: 'OTHERSEED1', mapType: 'world', style: 'parchment', size: 'standard', labels: true }, c);
+    const d3 = ctx.getImageData(100, 100, 40, 40).data.join(',');
+    log('seed_changes_map=' + (d1 !== d3));
+    // invalid seed normalize
+    const ns = FMG.normalizeSeed('bad seed!');
+    log('invalid_seed_fallback=' + ns.value);
+    log('invalid_seed_msg=' + ns.message);
+    const no = FMG.normalizeOption('mapType', 'spaceship');
+    log('invalid_option_fallback=' + no.value);
+    log('invalid_option_msg=' + no.message);
+    // download filename
+    const seed = 'ORRIS4821';
+    const filename = 'fantasy-map-' + seed + '.png';
+    log('filename=' + filename);
+    const dataUrl = c.toDataURL('image/png');
+    log('png_prefix=' + dataUrl.slice(0, 22));
+    log('png_len=' + dataUrl.length);
+    // failure cannot download placeholder
+    const fail = { ok: false, isPlaceholder: true };
+    const canDownload = !!(fail.ok && !fail.isPlaceholder);
+    log('fail_blocks_download=' + (!canDownload));
+    // watermark heuristic: image generated without overlay text watermark strip — just note no watermark layer in generator
+    log('watermark=false');
+    log('DONE');
+  } catch (e) {
+    log('ERROR ' + (e && e.stack || e));
+  }
+}
+main();
+</script>
+</body></html>

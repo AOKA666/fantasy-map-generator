@@ -1,0 +1,16 @@
+OK|gen_ok=true;placeholder=false;w=960 h=640;deterministic=true;seed_changes_map=true;invalid_seed_fallback=random;invalid_seed_msg=Use 1 to 32 letters or numbers for the seed.;invalid_option_fallback=world;invalid_option_msg=That option is not available. The default was used instead.;filename=fantasy-map-ORRIS4821.png;png_prefix=data:image/png;base64,;png_len=1405998;fail_blocks_download=true;watermark=false;DONE
+gen_ok=true
+placeholder=false
+w=960 h=640
+deterministic=true
+seed_changes_map=true
+invalid_seed_fallback=random
+invalid_seed_msg=Use 1 to 32 letters or numbers for the seed.
+invalid_option_fallback=world
+invalid_option_msg=That option is not available. The default was used instead.
+filename=fantasy-map-ORRIS4821.png
+png_prefix=data:image/png;base64,
+png_len=1405998
+fail_blocks_download=true
+watermark=false
+DONE

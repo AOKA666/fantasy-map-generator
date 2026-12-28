@@ -1,0 +1,80 @@
+/* Fantasy Map Generator — Design Tokens
+ * Source of truth for 06-design. Not production CSS engineering.
+ * Fonts: Fraunces, Source Sans 3, Libre Baskerville — SIL OFL 1.1 via Google Fonts (prefer self-host in prod)
+ */
+
+:root {
+  /* Surfaces */
+  --fmg-paper: #F3EBDD;
+  --fmg-paper-raised: #FBF6EC;
+  --fmg-paper-deep: #E6D9C4;
+  --fmg-ink: #1F1A14;
+  --fmg-ink-muted: #5C5348;
+  --fmg-ink-faint: #8A7F70;
+  --fmg-line: #C9B896;
+  --fmg-line-strong: #A68B5B;
+  --fmg-brass: #A68B5B;
+
+  /* Map palette */
+  --fmg-ocean: #6A8B96;
+  --fmg-ocean-deep: #3E5C66;
+  --fmg-ocean-shallow: #8BA8B0;
+  --fmg-land: #C9B896;
+  --fmg-land-light: #DFD2B8;
+  --fmg-land-dark: #A89068;
+  --fmg-mountain: #8B7355;
+  --fmg-river: #4A6E78;
+  --fmg-label: #2A2218;
+
+  /* Actions */
+  --fmg-cta: #9C2F2F;
+  --fmg-cta-hover: #7A2424;
+  --fmg-cta-text: #FBF6EC;
+  --fmg-secondary: #2F5D50;
+  --fmg-secondary-hover: #244A40;
+  --fmg-focus: #2F5D50;
+  --fmg-error: #8B2E2E;
+  --fmg-error-bg: #F3E0D8;
+  --fmg-ok: #3F6B4F;
+
+  /* Type */
+  --fmg-font-display: "Fraunces", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+  --fmg-font-ui: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui, sans-serif;
+  --fmg-font-map: "Libre Baskerville", "Palatino Linotype", Georgia, serif;
+
+  --fmg-fs-xs: 0.75rem;
+  --fmg-fs-sm: 0.875rem;
+  --fmg-fs-md: 1rem;
+  --fmg-fs-lg: 1.125rem;
+  --fmg-fs-xl: 1.5rem;
+  --fmg-fs-2xl: 2rem;
+  --fmg-fs-3xl: 2.75rem;
+
+  --fmg-lh-tight: 1.2;
+  --fmg-lh-body: 1.55;
+
+  /* Space */
+  --fmg-space-1: 4px;
+  --fmg-space-2: 8px;
+  --fmg-space-3: 12px;
+  --fmg-space-4: 16px;
+  --fmg-space-5: 24px;
+  --fmg-space-6: 32px;
+  --fmg-space-7: 48px;
+  --fmg-space-8: 64px;
+
+  /* Radius — asymmetric: sharp tools, soft paper panels */
+  --fmg-radius-sm: 2px;
+  --fmg-radius-md: 6px;
+  --fmg-radius-lg: 12px;
+  --fmg-radius-pill: 999px;
+
+  /* Elevation */
+  --fmg-shadow-panel: 0 1px 0 rgba(31, 26, 20, 0.06), 0 8px 24px rgba(31, 26, 20, 0.08);
+  --fmg-shadow-map: inset 0 0 0 1px rgba(31, 26, 20, 0.12), 0 12px 40px rgba(62, 92, 102, 0.18);
+
+  /* Layout */
+  --fmg-max: 1120px;
+  --fmg-header-h: 56px;
+  --fmg-control-w: 360px;
+}
