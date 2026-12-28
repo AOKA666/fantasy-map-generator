@@ -4,4 +4,8 @@
   <url><loc>https://[DOMAIN]/privacy</loc></url>
   <url><loc>https://[DOMAIN]/terms</loc></url>
   <url><loc>https://[DOMAIN]/contact</loc></url>
+  <url><loc>https://[DOMAIN]/world-map-generator</loc></url>
+  <url><loc>https://[DOMAIN]/continent-map-generator</loc></url>
+  <url><loc>https://[DOMAIN]/island-map-generator</loc></url>
+  <url><loc>https://[DOMAIN]/dnd-map-generator</loc></url>
 </urlset>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fantasy World Map Generator – Free Multi-Continent Maps</title>
+  <meta name="description" content="Generate a fantasy world map with several landmasses, oceans and place names. Set to World on load. Free PNG download, no signup, no watermark." />
+  <link rel="canonical" href="https://[DOMAIN]/world-map-generator" />
+  <meta name="robots" content="index,follow" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/design-system.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://[DOMAIN]/world-map-generator#app",
+      "name": "Fantasy World Map Generator",
+      "url": "https://[DOMAIN]/world-map-generator",
+      "description": "Generate a fantasy world map with several landmasses, oceans and place names. Set to World on load. Free PNG download, no signup, no watermark.",
+      "applicationCategory": "DesignApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://[DOMAIN]/world-map-generator#faq",
+      "url": "https://[DOMAIN]/world-map-generator",
+      "inLanguage": "en",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does the fantasy world map generator create?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A fantasy world map with several landmasses, oceans, coastlines and place names. Map type starts on World."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I get the same world map again?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Enter the same seed and keep Map type, style and size the same. Use Copy to keep the seed."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I download the world map?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Download PNG saves the map shown on the page. It is free, with no signup and no watermark."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is this an AI world map generator?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The map is drawn in your browser by the generator on this page. It does not use AI, and it does not upload the map."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="brand" href="/"><img src="/assets/logo.svg" width="28" height="28" alt="" /><span class="brand__name">Fantasy Map Generator</span></a>
+    <nav aria-label="Map generators">
+      <ul class="nav-anchors">
+        <li><a href="/">Home</a></li>
+        <li><a href="#map-generators">Map generators</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="tool-hero">
+    <div class="tool-hero__intro">
+      <h1>Fantasy World Map Generator</h1>
+      <p class="lede">This page opens on a fantasy world map: several landmasses, open ocean, and named places. Change the seed or style, then download the PNG.</p>
+    </div>
+    <div class="tool-stage">
+      <div class="control-toolbar" aria-label="Map controls">
+        <div class="toolbar-field">
+          <label for="mapType">Map type</label>
+          <!-- Option labels are design placeholders; values_status pending -->
+          <select id="mapType">
+            <option value="world" selected>World</option>
+            <option value="continent">Continent</option>
+            <option value="island">Island</option>
+            <option value="archipelago">Archipelago</option>
+          </select>
+        </div>
+        <div class="toolbar-field">
+          <label for="style">Style</label>
+          <select id="style">
+            <option value="parchment" selected>Parchment</option>
+            <option value="ink">Ink</option>
+            <option value="atlas">Atlas</option>
+          </select>
+        </div>
+        <div class="toolbar-field">
+          <label for="size">Size</label>
+          <select id="size">
+            <option value="standard" selected>Standard</option>
+            <option value="large">Large</option>
+          </select>
+        </div>
+        <div class="toolbar-field toolbar-field--seed">
+          <label for="seed">Seed</label>
+          <div class="seed-row">
+            <input id="seed" type="text" value="" placeholder="Letters and numbers" maxlength="32" autocomplete="off" spellcheck="false" aria-invalid="false" />
+            <button type="button" class="btn btn--ghost" id="random-seed-btn" aria-label="Random seed" title="Random seed">Random</button>
+            <button type="button" class="btn btn--ghost" id="copy-seed-btn">Copy</button>
+          </div>
+          <span id="seed-hint" class="hint">Letters and numbers</span>
+          <span id="option-hint" class="field-error" hidden></span>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" class="btn btn--secondary" id="new-map-btn">New map</button>
+          <button type="button" class="btn btn--primary btn--download" id="download-btn">Download PNG</button>
+        </div>
+        <p id="download-status" class="download-status" role="status" aria-live="polite"></p>
+        <p class="assist">Free, no signup, no watermark.</p>
+        <p class="seed-display" id="seed-display">Seed: —</p>
+      </div>
+      <div class="map-panel">
+        <div class="map-panel__canvas">
+          <canvas id="map-canvas" width="960" height="640" role="img" aria-label="Generated fantasy world map"></canvas>
+        </div>
+        <div class="map-panel__badge" aria-hidden="true">Generated fantasy world map</div>
+        <div id="map-overlay" class="map-overlay" hidden>
+          <div id="map-overlay-text"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="section" aria-labelledby="world-what">
+    <h2 id="world-what">What a world map draws here</h2>
+    <div class="how-steps">
+      <article class="how-step">
+        <h3>Several landmasses</h3>
+        <p>World is the wide view. The generator places a main continent, a second landmass, and smaller islands, with ocean between them.</p>
+      </article>
+      <article class="how-step">
+        <h3>A title for the whole map</h3>
+        <p>A world map is titled as a world, not as one isle or one realm. Coastlines, rivers, mountains, forests and towns are drawn with the land.</p>
+      </article>
+      <article class="how-step">
+        <h3>Same seed, same world</h3>
+        <p>Keep the seed, and keep Map type on World, the style, and the size. Those settings together bring the same world map back.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="world-use">
+    <h2 id="world-use">When to use the world map</h2>
+    <div class="faq-list">
+      <article class="faq-item">
+        <h3>A setting that spans more than one land</h3>
+        <p>Use World when the story or campaign moves between continents, seas and distant islands. One picture can show that whole spread.</p>
+      </article>
+      <article class="faq-item">
+        <h3>Switch scale if the story stays in one place</h3>
+        <p>If you only need one landmass, open the <a href="/continent-map-generator">continent map generator</a>. For one island, use the <a href="/island-map-generator">island map generator</a>. You can also change Map type in the toolbar on this page.</p>
+      </article>
+      <article class="faq-item">
+        <h3>What this page does not do</h3>
+        <p>The download is a PNG. You cannot rename places on the map, and this generator does not export SVG or JPG. It draws the map in your browser. It does not use AI.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="world-how">
+    <h2 id="world-how">How to make a fantasy world map</h2>
+    <div class="how-steps">
+      <article class="how-step">
+        <h3>Start from the world already on the page</h3>
+        <p>Map type is set to World when the page opens, and a map is drawn for you. There is no separate generate step.</p>
+      </article>
+      <article class="how-step">
+        <h3>Try another seed or style</h3>
+        <p>Click New map for a different layout. Choose Parchment, Ink or Atlas, and Standard or Large, if you want a different look or file size.</p>
+      </article>
+      <article class="how-step">
+        <h3>Download the PNG</h3>
+        <p>Click Download PNG to save the map you see. The file is free, with no signup and no watermark.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-heading">
+    <h2 id="faq-heading">FAQ</h2>
+    <div class="faq-list">
+      <article class="faq-item">
+        <h3>What does the fantasy world map generator create?</h3>
+        <p>A fantasy world map with several landmasses, oceans, coastlines and place names. Map type starts on World.</p>
+      </article>
+      <article class="faq-item">
+        <h3>Can I get the same world map again?</h3>
+        <p>Yes. Enter the same seed and keep Map type, style and size the same. Use Copy to keep the seed.</p>
+      </article>
+      <article class="faq-item">
+        <h3>Can I download the world map?</h3>
+        <p>Yes. Download PNG saves the map shown on the page. It is free, with no signup and no watermark.</p>
+      </article>
+      <article class="faq-item">
+        <h3>Is this an AI world map generator?</h3>
+        <p>No. The map is drawn in your browser by the generator on this page. It does not use AI, and it does not upload the map.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="map-generators" aria-labelledby="generators-heading">
+    <h2 id="generators-heading">Other map generators</h2>
+    <div class="how-steps">
+      <article class="how-step">
+        <h3><a href="/">Fantasy Map Generator</a></h3>
+        <p>The main tool. It opens on a world map, and you can switch map type in the toolbar.</p>
+      </article>
+      <article class="how-step">
+        <h3><a href="/continent-map-generator">Continent map generator</a></h3>
+        <p>One landmass with ocean around it.</p>
+      </article>
+      <article class="how-step">
+        <h3><a href="/island-map-generator">Island map generator</a></h3>
+        <p>One main island, with a few islets.</p>
+      </article>
+      <article class="how-step">
+        <h3><a href="/dnd-map-generator">D&amp;D map generator</a></h3>
+        <p>Campaign world and region maps. Not dungeon or battle maps.</p>
+      </article>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <ul class="footer-links">
+      <li><a href="/">Fantasy Map Generator</a></li>
+      <li><a href="/world-map-generator">World map</a></li>
+      <li><a href="/continent-map-generator">Continent map</a></li>
+      <li><a href="/island-map-generator">Island map</a></li>
+      <li><a href="/dnd-map-generator">D&amp;D map</a></li>
+      <li><a href="/privacy">Privacy</a></li>
+      <li><a href="/terms">Terms</a></li>
+      <li><a href="/contact">Contact</a></li>
+    </ul>
+    <p class="footer-disclaimer">Not affiliated with Azgaar's Fantasy Map Generator or Inkarnate.</p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="/js/map-generator.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>

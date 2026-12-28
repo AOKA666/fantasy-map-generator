@@ -23,6 +23,10 @@ const ROUTES = {
   "/privacy": "privacy.html",
   "/terms": "terms.html",
   "/contact": "contact.html",
+  "/world-map-generator": "world-map-generator.html",
+  "/continent-map-generator": "continent-map-generator.html",
+  "/island-map-generator": "island-map-generator.html",
+  "/dnd-map-generator": "dnd-map-generator.html",
   "/robots.txt": "robots.txt",
   "/sitemap.xml": "sitemap.xml",
 };
