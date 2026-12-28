@@ -1,0 +1,866 @@
+[
+  {
+    "seed": "DAEQNUQ9V",
+    "mapType": "world",
+    "ok": true,
+    "landPct": 0.12,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0.12
+  },
+  {
+    "seed": "ORRIS4821",
+    "mapType": "world",
+    "ok": true,
+    "landPct": 6.76,
+    "visibleBlobs": 4,
+    "bigBlobs": 2,
+    "largestPct": 3.83
+  },
+  {
+    "seed": "WORLD0001",
+    "mapType": "world",
+    "ok": true,
+    "landPct": 13.64,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 13.64
+  },
+  {
+    "seed": "AAAA1111",
+    "mapType": "world",
+    "ok": true,
+    "landPct": 9.19,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 9.15
+  },
+  {
+    "seed": "G9HFFREJ",
+    "mapType": "world",
+    "ok": true,
+    "landPct": 17.58,
+    "visibleBlobs": 7,
+    "bigBlobs": 5,
+    "largestPct": 5.86
+  },
+  {
+    "seed": "SEED0001",
+    "mapType": "world",
+    "ok": true,
+    "landPct": 0.22,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0.15
+  },
+  {
+    "seed": "SEED0002",
+    "mapType": "world",
+    "ok": true,
+    "landPct": 0.42,
+    "visibleBlobs": 1,
+    "bigBlobs": 0,
+    "largestPct": 0.41
+  },
+  {
+    "seed": "SEED0003",
+    "mapType": "world",
+    "ok": true,
+    "landPct": 3.06,
+    "visibleBlobs": 3,
+    "bigBlobs": 1,
+    "largestPct": 1.1
+  },
+  {
+    "seed": "SEED0004",
+    "mapType": "world",
+    "ok": true,
+    "landPct": 5.27,
+    "visibleBlobs": 2,
+    "bigBlobs": 2,
+    "largestPct": 3.66
+  },
+  {
+    "seed": "SEED0005",
+    "mapType": "world",
+    "ok": true,
+    "landPct": 7.38,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 7.18
+  },
+  {
+    "seed": "SEED0006",
+    "mapType": "world",
+    "ok": true,
+    "landPct": 10.92,
+    "visibleBlobs": 3,
+    "bigBlobs": 2,
+    "largestPct": 7.31
+  },
+  {
+    "seed": "SEED0007",
+    "mapType": "world",
+    "ok": true,
+    "landPct": 25.06,
+    "visibleBlobs": 3,
+    "bigBlobs": 2,
+    "largestPct": 21.58
+  },
+  {
+    "seed": "SEED0008",
+    "mapType": "world",
+    "ok": true,
+    "landPct": 1.55,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 1.36
+  },
+  {
+    "seed": "SEED0009",
+    "mapType": "world",
+    "ok": true,
+    "landPct": 7.74,
+    "visibleBlobs": 2,
+    "bigBlobs": 2,
+    "largestPct": 4.23
+  },
+  {
+    "seed": "SEED0010",
+    "mapType": "world",
+    "ok": true,
+    "landPct": 12.3,
+    "visibleBlobs": 4,
+    "bigBlobs": 3,
+    "largestPct": 5.07
+  },
+  {
+    "seed": "MAPALPHA",
+    "mapType": "world",
+    "ok": true,
+    "landPct": 20.36,
+    "visibleBlobs": 3,
+    "bigBlobs": 2,
+    "largestPct": 18.25
+  },
+  {
+    "seed": "MAPBETA",
+    "mapType": "world",
+    "ok": true,
+    "landPct": 28.06,
+    "visibleBlobs": 8,
+    "bigBlobs": 3,
+    "largestPct": 14.35
+  },
+  {
+    "seed": "TESTSEED",
+    "mapType": "world",
+    "ok": true,
+    "landPct": 5.33,
+    "visibleBlobs": 4,
+    "bigBlobs": 1,
+    "largestPct": 4.34
+  },
+  {
+    "seed": "ZXCV1234",
+    "mapType": "world",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "QWERTY99",
+    "mapType": "world",
+    "ok": true,
+    "landPct": 6.54,
+    "visibleBlobs": 3,
+    "bigBlobs": 1,
+    "largestPct": 5.71
+  },
+  {
+    "seed": "HELLOMAP",
+    "mapType": "world",
+    "ok": true,
+    "landPct": 3.87,
+    "visibleBlobs": 2,
+    "bigBlobs": 1,
+    "largestPct": 2.86
+  },
+  {
+    "seed": "FANTASY1",
+    "mapType": "world",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "NORTHSEA",
+    "mapType": "world",
+    "ok": true,
+    "landPct": 8.42,
+    "visibleBlobs": 5,
+    "bigBlobs": 2,
+    "largestPct": 4.46
+  },
+  {
+    "seed": "SOUTHLAND",
+    "mapType": "world",
+    "ok": true,
+    "landPct": 4.03,
+    "visibleBlobs": 2,
+    "bigBlobs": 2,
+    "largestPct": 2.17
+  },
+  {
+    "seed": "DAEQNUQ9V",
+    "mapType": "continent",
+    "ok": true,
+    "landPct": 2.9,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 2.9
+  },
+  {
+    "seed": "ORRIS4821",
+    "mapType": "continent",
+    "ok": true,
+    "landPct": 9.92,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 9.92
+  },
+  {
+    "seed": "WORLD0001",
+    "mapType": "continent",
+    "ok": true,
+    "landPct": 8.22,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 8.22
+  },
+  {
+    "seed": "AAAA1111",
+    "mapType": "continent",
+    "ok": true,
+    "landPct": 10.36,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 10.36
+  },
+  {
+    "seed": "G9HFFREJ",
+    "mapType": "continent",
+    "ok": true,
+    "landPct": 13.17,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 13.16
+  },
+  {
+    "seed": "SEED0001",
+    "mapType": "continent",
+    "ok": true,
+    "landPct": 10.12,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 10.12
+  },
+  {
+    "seed": "SEED0002",
+    "mapType": "continent",
+    "ok": true,
+    "landPct": 0.14,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0.14
+  },
+  {
+    "seed": "SEED0003",
+    "mapType": "continent",
+    "ok": true,
+    "landPct": 4.41,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 4.39
+  },
+  {
+    "seed": "SEED0004",
+    "mapType": "continent",
+    "ok": true,
+    "landPct": 4.62,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 4.62
+  },
+  {
+    "seed": "SEED0005",
+    "mapType": "continent",
+    "ok": true,
+    "landPct": 0.73,
+    "visibleBlobs": 1,
+    "bigBlobs": 0,
+    "largestPct": 0.65
+  },
+  {
+    "seed": "SEED0006",
+    "mapType": "continent",
+    "ok": true,
+    "landPct": 2.73,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 2.73
+  },
+  {
+    "seed": "SEED0007",
+    "mapType": "continent",
+    "ok": true,
+    "landPct": 15.51,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 15.51
+  },
+  {
+    "seed": "SEED0008",
+    "mapType": "continent",
+    "ok": true,
+    "landPct": 4.07,
+    "visibleBlobs": 3,
+    "bigBlobs": 2,
+    "largestPct": 2.62
+  },
+  {
+    "seed": "SEED0009",
+    "mapType": "continent",
+    "ok": true,
+    "landPct": 4.2,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 4.2
+  },
+  {
+    "seed": "SEED0010",
+    "mapType": "continent",
+    "ok": true,
+    "landPct": 13.91,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 13.91
+  },
+  {
+    "seed": "MAPALPHA",
+    "mapType": "continent",
+    "ok": true,
+    "landPct": 5.45,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 5.39
+  },
+  {
+    "seed": "MAPBETA",
+    "mapType": "continent",
+    "ok": true,
+    "landPct": 3.07,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 3.07
+  },
+  {
+    "seed": "TESTSEED",
+    "mapType": "continent",
+    "ok": true,
+    "landPct": 6.85,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 6.84
+  },
+  {
+    "seed": "ZXCV1234",
+    "mapType": "continent",
+    "ok": true,
+    "landPct": 1.3,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 1.3
+  },
+  {
+    "seed": "QWERTY99",
+    "mapType": "continent",
+    "ok": true,
+    "landPct": 2.71,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 2.71
+  },
+  {
+    "seed": "HELLOMAP",
+    "mapType": "continent",
+    "ok": true,
+    "landPct": 4.16,
+    "visibleBlobs": 2,
+    "bigBlobs": 1,
+    "largestPct": 3.41
+  },
+  {
+    "seed": "FANTASY1",
+    "mapType": "continent",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "NORTHSEA",
+    "mapType": "continent",
+    "ok": true,
+    "landPct": 3.85,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 3.85
+  },
+  {
+    "seed": "SOUTHLAND",
+    "mapType": "continent",
+    "ok": true,
+    "landPct": 8.54,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 8.54
+  },
+  {
+    "seed": "DAEQNUQ9V",
+    "mapType": "island",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "ORRIS4821",
+    "mapType": "island",
+    "ok": true,
+    "landPct": 1.45,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 1.45
+  },
+  {
+    "seed": "WORLD0001",
+    "mapType": "island",
+    "ok": true,
+    "landPct": 0.57,
+    "visibleBlobs": 1,
+    "bigBlobs": 0,
+    "largestPct": 0.55
+  },
+  {
+    "seed": "AAAA1111",
+    "mapType": "island",
+    "ok": true,
+    "landPct": 4.06,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 4.06
+  },
+  {
+    "seed": "G9HFFREJ",
+    "mapType": "island",
+    "ok": true,
+    "landPct": 0.35,
+    "visibleBlobs": 1,
+    "bigBlobs": 0,
+    "largestPct": 0.25
+  },
+  {
+    "seed": "SEED0001",
+    "mapType": "island",
+    "ok": true,
+    "landPct": 0.85,
+    "visibleBlobs": 1,
+    "bigBlobs": 0,
+    "largestPct": 0.85
+  },
+  {
+    "seed": "SEED0002",
+    "mapType": "island",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "SEED0003",
+    "mapType": "island",
+    "ok": true,
+    "landPct": 0.06,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0.06
+  },
+  {
+    "seed": "SEED0004",
+    "mapType": "island",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "SEED0005",
+    "mapType": "island",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "SEED0006",
+    "mapType": "island",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "SEED0007",
+    "mapType": "island",
+    "ok": true,
+    "landPct": 2.04,
+    "visibleBlobs": 1,
+    "bigBlobs": 1,
+    "largestPct": 2.04
+  },
+  {
+    "seed": "SEED0008",
+    "mapType": "island",
+    "ok": true,
+    "landPct": 0.1,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0.1
+  },
+  {
+    "seed": "SEED0009",
+    "mapType": "island",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "SEED0010",
+    "mapType": "island",
+    "ok": true,
+    "landPct": 1.01,
+    "visibleBlobs": 2,
+    "bigBlobs": 0,
+    "largestPct": 0.55
+  },
+  {
+    "seed": "MAPALPHA",
+    "mapType": "island",
+    "ok": true,
+    "landPct": 0.21,
+    "visibleBlobs": 1,
+    "bigBlobs": 0,
+    "largestPct": 0.21
+  },
+  {
+    "seed": "MAPBETA",
+    "mapType": "island",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "TESTSEED",
+    "mapType": "island",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "ZXCV1234",
+    "mapType": "island",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "QWERTY99",
+    "mapType": "island",
+    "ok": true,
+    "landPct": 0.03,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0.03
+  },
+  {
+    "seed": "HELLOMAP",
+    "mapType": "island",
+    "ok": true,
+    "landPct": 0.07,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0.06
+  },
+  {
+    "seed": "FANTASY1",
+    "mapType": "island",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "NORTHSEA",
+    "mapType": "island",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "SOUTHLAND",
+    "mapType": "island",
+    "ok": true,
+    "landPct": 0.86,
+    "visibleBlobs": 1,
+    "bigBlobs": 0,
+    "largestPct": 0.86
+  },
+  {
+    "seed": "DAEQNUQ9V",
+    "mapType": "archipelago",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "ORRIS4821",
+    "mapType": "archipelago",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "WORLD0001",
+    "mapType": "archipelago",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "AAAA1111",
+    "mapType": "archipelago",
+    "ok": true,
+    "landPct": 0.91,
+    "visibleBlobs": 1,
+    "bigBlobs": 0,
+    "largestPct": 0.91
+  },
+  {
+    "seed": "G9HFFREJ",
+    "mapType": "archipelago",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "SEED0001",
+    "mapType": "archipelago",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "SEED0002",
+    "mapType": "archipelago",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "SEED0003",
+    "mapType": "archipelago",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "SEED0004",
+    "mapType": "archipelago",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "SEED0005",
+    "mapType": "archipelago",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "SEED0006",
+    "mapType": "archipelago",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "SEED0007",
+    "mapType": "archipelago",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "SEED0008",
+    "mapType": "archipelago",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "SEED0009",
+    "mapType": "archipelago",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "SEED0010",
+    "mapType": "archipelago",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "MAPALPHA",
+    "mapType": "archipelago",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "MAPBETA",
+    "mapType": "archipelago",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "TESTSEED",
+    "mapType": "archipelago",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "ZXCV1234",
+    "mapType": "archipelago",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "QWERTY99",
+    "mapType": "archipelago",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "HELLOMAP",
+    "mapType": "archipelago",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "FANTASY1",
+    "mapType": "archipelago",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "NORTHSEA",
+    "mapType": "archipelago",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  },
+  {
+    "seed": "SOUTHLAND",
+    "mapType": "archipelago",
+    "ok": true,
+    "landPct": 0,
+    "visibleBlobs": 0,
+    "bigBlobs": 0,
+    "largestPct": 0
+  }
+]

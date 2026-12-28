@@ -1,0 +1,25 @@
+world DAEQNUQ9V land 18.68 vis 4 big 4 largest 5.55
+world ORRIS4821 land 16.5 vis 4 big 4 largest 4.69
+world WORLD0001 land 17.32 vis 4 big 4 largest 4.52
+world AAAA1111 land 17.51 vis 4 big 4 largest 4.86
+world G9HFFREJ land 15.24 vis 4 big 4 largest 4.24
+world SEED0001 land 16.16 vis 4 big 4 largest 4.22
+world SEED0002 land 17.01 vis 4 big 4 largest 4.85
+world SEED0003 land 17.09 vis 4 big 4 largest 5.18
+world SEED0004 land 17.31 vis 4 big 4 largest 4.83
+world SEED0005 land 16.07 vis 4 big 4 largest 4.22
+world SEED0006 land 17.3 vis 4 big 4 largest 4.66
+world SEED0007 land 17.2 vis 4 big 4 largest 4.86
+world SEED0008 land 16.92 vis 4 big 4 largest 4.74
+world SEED0009 land 15.61 vis 4 big 4 largest 4.13
+world SEED0010 land 17.92 vis 4 big 4 largest 4.84
+world MAPALPHA land 15.6 vis 4 big 4 largest 4.08
+world MAPBETA land 16.42 vis 4 big 4 largest 4.63
+world TESTSEED land 15.67 vis 4 big 4 largest 4.71
+world ZXCV1234 land 15.8 vis 4 big 4 largest 4.25
+world QWERTY99 land 15.67 vis 4 big 4 largest 4.32
+world HELLOMAP land 16.86 vis 4 big 4 largest 4.79
+world FANTASY1 land 15.97 vis 4 big 4 largest 4.49
+world NORTHSEA land 15.75 vis 4 big 4 largest 4.82
+world SOUTHLAND land 16.5 vis 4 big 4 largest 4.49
+minVis 4 minLand 15.24

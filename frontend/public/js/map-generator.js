@@ -223,6 +223,100 @@
    * @param {HTMLCanvasElement} canvas
    * @returns {{ ok: true, seed: string, width: number, height: number, isPlaceholder: false } | { ok: false, error: string, isPlaceholder: true }}
    */
+
+  function placeCenters(rng, count, minDist, margin) {
+    const pts = [];
+    let guard = 0;
+    let dist = minDist;
+    while (pts.length < count && guard < 800) {
+      guard++;
+      const x = margin + rng() * (1 - 2 * margin);
+      const y = margin + rng() * (1 - 2 * margin);
+      if (pts.every((q) => Math.hypot(q.x - x, q.y - y) >= dist)) {
+        pts.push({ x, y });
+      }
+      if (guard % 160 === 0) dist *= 0.86;
+    }
+    return pts;
+  }
+
+  function buildLandmasses(seed, mapType) {
+    const rng = makeRng(seed, "landmasses|" + mapType + "|v2");
+    const blobs = [];
+    function add(cx, cy, rx, ry, ox, oy) {
+      blobs.push({ cx, cy, rx, ry, ox, oy });
+    }
+    if (mapType === "continent") {
+      const cx = 0.46 + rng() * 0.08;
+      const cy = 0.46 + rng() * 0.08;
+      add(cx, cy, 0.34 + rng() * 0.06, 0.30 + rng() * 0.05, rng() * 8, rng() * 8);
+      // one or two lobes so the continent is not a plain oval
+      add(cx + (rng() - 0.5) * 0.16, cy + (rng() - 0.5) * 0.14, 0.18 + rng() * 0.05, 0.16 + rng() * 0.04, rng() * 8, rng() * 8);
+      if (rng() > 0.35) {
+        add(0.16 + rng() * 0.1, 0.72 + rng() * 0.1, 0.055, 0.045, rng() * 8, rng() * 8);
+      }
+    } else if (mapType === "island") {
+      const cx = 0.46 + rng() * 0.08;
+      const cy = 0.46 + rng() * 0.08;
+      add(cx, cy, 0.22 + rng() * 0.04, 0.20 + rng() * 0.04, rng() * 8, rng() * 8);
+      add(cx + (rng() - 0.5) * 0.08, cy + (rng() - 0.5) * 0.08, 0.12 + rng() * 0.03, 0.11 + rng() * 0.03, rng() * 8, rng() * 8);
+    } else if (mapType === "archipelago") {
+      const count = 7 + ((rng() * 3) | 0); // 7-9
+      const pts = placeCenters(rng, count, 0.16, 0.12);
+      for (const pt of pts) {
+        const rx = 0.055 + rng() * 0.035;
+        const ry = 0.048 + rng() * 0.03;
+        add(pt.x, pt.y, rx, ry, rng() * 8, rng() * 8);
+      }
+    } else {
+      // world: anchor continents on separated slots so they stay distinct
+      const slots = [
+        [0.22, 0.30],
+        [0.74, 0.28],
+        [0.26, 0.70],
+        [0.76, 0.68],
+        [0.50, 0.48],
+      ];
+      for (let i = slots.length - 1; i > 0; i--) {
+        const j = (rng() * (i + 1)) | 0;
+        const tmp = slots[i];
+        slots[i] = slots[j];
+        slots[j] = tmp;
+      }
+      const count = 4; // always at least four anchored landmasses
+      for (let i = 0; i < count; i++) {
+        const cx = slots[i][0] + (rng() - 0.5) * 0.04;
+        const cy = slots[i][1] + (rng() - 0.5) * 0.04;
+        add(cx, cy, 0.13 + rng() * 0.03, 0.12 + rng() * 0.03, rng() * 8, rng() * 8);
+      }
+    }
+    return blobs;
+  }
+
+  function landField(nx, ny, blobs, noiseTable, detailTable, aspect) {
+    // One noise sample per pixel, reused by every landmass, keeps generation deterministic and faster.
+    const n = fbm(nx * 3.2, ny * 2.8, noiseTable, 4);
+    const n2 = fbm(nx * 7.6, ny * 6.8, detailTable, 3);
+    let best = -1;
+    for (let i = 0; i < blobs.length; i++) {
+      const b = blobs[i];
+      const dx = ((nx - b.cx) * aspect) / b.rx;
+      const dy = (ny - b.cy) / b.ry;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      const ang = Math.atan2(dy, dx);
+      const lobes =
+        Math.sin(ang * 3 + b.ox) * 0.16 +
+        Math.sin(ang * 5 + b.oy) * 0.10 +
+        Math.sin(ang * 2 + b.ox * 0.7) * 0.08;
+      const edge = d + lobes + (n - 0.5) * 0.62 + (n2 - 0.5) * 0.24;
+      const v = 1 - edge;
+      if (v > best) best = v;
+    }
+    const edgeDist = Math.min(nx, ny, 1 - nx, 1 - ny);
+    if (edgeDist < 0.03) best -= (0.03 - edgeDist) * 8;
+    return best;
+  }
+
   function generateMap(input, canvas) {
     try {
       const seed = String(input.seed);
@@ -252,16 +346,21 @@
       const heightmap = new Float32Array(width * height);
       const seaLevel = thr.sea;
 
+      const landmasses = buildLandmasses(seed, mapType);
+      const aspect = width / height;
+
       for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
           const nx = x / width;
           const ny = y / height;
-          let h =
-            fbm(nx * 3.2, ny * 2.6, noiseTable, 5) * 0.72 +
-            fbm(nx * 8.0, ny * 7.0, detailTable, 3) * 0.28;
-          h *= maskFactor(nx, ny, thr.mask, noiseTable);
-          // slight north ice / south damp bias
-          h += (0.5 - ny) * 0.03;
+          const field = landField(nx, ny, landmasses, noiseTable, detailTable, aspect);
+          let h;
+          if (field >= 0) {
+            // Interior of a placed landmass stays above sea level.
+            h = seaLevel + 0.04 + field * 0.42;
+          } else {
+            h = seaLevel + field * 0.55;
+          }
           heightmap[y * width + x] = h;
         }
       }

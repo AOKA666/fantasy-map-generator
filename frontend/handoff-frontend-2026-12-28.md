@@ -1,51 +1,65 @@
 # 前端实现交接 — Fantasy Map Generator
 
 - 时间：2026-12-28 Asia/Shanghai
-- 阶段：07-frontend（仅本地实现）
+- 阶段：07-frontend（仅本地实现，陆地覆盖返修）
 - 状态：**[NEEDS_REVIEW]**
-- 本地服务：`http://127.0.0.1:8787/`（`node backend/src/local-server.mjs`）
-- 本地 commit：`6c2113ede9828d0cff6ace8d1d6945982813e5f9`（无 remote，未 push）
+- 本地服务：`http://127.0.0.1:8787/`
+- 上一版本地 commit：`7ffb579cb45d33ad235b44bd6cc8ccd683d48a28`（无 remote，未 push）
 
-## 做了什么
+## 这次修了什么
 
-- 按 `design/pages/` 落地 `frontend/public/`：`/`、`/privacy`、`/terms`、`/contact`、真实 404、`robots.txt`、`sitemap.xml`。
-- 浏览器内程序化生成（Canvas）：打开即有地图，无 Generate 按钮。
-- 下载 PNG：`fantasy-map-<seed>.png`，无水印、无注册拦截；失败态 `isPlaceholder` 禁止当成功下载。
-- 冻结 Title/Meta/H1/H2/FAQ/CTA 按 copy 落地；首页 JSON-LD：WebApplication + FAQPage（无 offers/price/aggregateRating/review；`https://[DOMAIN]` 占位）。
-- 自托管 OFL 字体（Fraunces / Source Sans 3 / Libre Baskerville，`@fontsource` → `frontend/public/fonts/` + OFL 文本）。
-- 手机 ≤860px：Download PNG `order:-3` 在地图正下方；badge 移到右上，避免挡比例尺/地名。
-- 未接入第三方分析；无定价/登录/注册入口。
+复核发现不少种子几乎没有陆地。原因是高度场用噪声乘遮罩，海平面阈值经常把整张图压成海；archipelago 的遮罩更容易全海。
 
-## 实际选项（values_status: pending）
+- 改 `frontend/public/js/map-generator.js`：按地图类型放置确定性陆地团块，再用噪声和角度起伏做出不规则海岸。同一 seed + mapType 仍走同一随机序列，因此同输入复现同一张图。
+  - world：四个分开的锚点陆地，保证多块陆地。
+  - continent：中心一块大陆，可带一座小岛。
+  - island：中心一座可见岛屿。
+  - archipelago：7–9 座分开的岛屿。
+- 改 `frontend/public/css/design-system.css`：
+  - `.map-overlay { display: flex }` 会盖掉 `hidden`，生成结束后 “Generating your map…” 仍留在地图上。补了 `.map-overlay[hidden] { display: none !important; }`。
+  - 手机 ≤860px 把 “Generated fantasy world map” 移到地图下方，不再盖住比例尺或地名。该标签不是冻结文案。
+- 未加 Generate。打开即有地图。失败态仍按 `isPlaceholder` 禁止把示意结果当成功下载。
+- 未改冻结 title、meta、H1/H2、FAQ、CTA。
 
-见 `frontend/OPTIONS.md`。
+## 抽查
 
-| 字段 | 实现值 | 说明 |
-|---|---|---|
-| mapType | world / continent / island / archipelago | pending，设计占位标签 |
-| style | parchment / ink / atlas | pending |
-| size | standard / large | pending；pixels=null |
-| 本地像素 | standard 960×640；large 1440×960 | 非已确认产品尺寸；未采用 2048 为确认值 |
-| 地名 | 程序化音节 | 无第三方词表许可 |
+抽查种子（24 个）：DAEQNUQ9V、ORRIS4821、WORLD0001、AAAA1111、G9HFFREJ、SEED0001–SEED0010、MAPALPHA、MAPBETA、TESTSEED、ZXCV1234、QWERTY99、HELLOMAP、FANTASY1、NORTHSEA、SOUTHLAND。风格 parchment，尺寸 standard。陆地按画布像素中偏暖的陆地色统计，可见陆块阈值约 0.2% 画布。
 
-## 本地自检（非 QA）
+修复前（`frontend/selfcheck/land-before.json`）：
+- world：24 个里 6 个陆地低于约 2%。DAEQNUQ9V 为 0.12%。
+- continent：4 个低于约 2%。
+- island：22 个低于约 2%。
+- archipelago：24 个全部低于约 2%，多数为 0。
 
-- 路由：`/` `/privacy` `/terms` `/contact` `/robots.txt` `/sitemap.xml` → 200；`/privacy/` → 301；禁止路由与未知路径 → 404。
-- 首页无 noindex；404 有 noindex 且无 canonical。
-- JSON-LD 可解析；冻结主文案仍在；无 Generate；Random seed 可见文字。
-- 同 seed 像素样本一致；失败阻断下载；文件名规则正确。
-- 截图：`frontend/selfcheck/home-desktop-1280x900.png`、`home-mobile-390x844.png`。
+修复后（`frontend/selfcheck/land-after-final.txt`）：
+
+| 类型 | 陆地占比 | 可见陆块 | 低于 2% |
+|---|---|---|---|
+| world | 14.81%–20.89% | 每个种子 4 块 | 0/24 |
+| continent | 19.31%–31.87% | 至少 1 块大陆 | 0/24 |
+| island | 9.16%–14.61% | 每个种子 1 座岛 | 0/24 |
+| archipelago | 5.29%–11.39% | 每个种子 7–9 座岛 | 0/24 |
+
+同 seed ORRIS4821 + archipelago 两次生成校验和一致；换成 WORLD0001 则不同。
+
+截图：
+- `frontend/selfcheck/home-desktop-1280x900.png`：打开页随机种子 BQKTHU7XU，world，可见多块陆地。
+- `frontend/selfcheck/home-desktop-seed-DAEQNUQ9V.png`：原先几乎全海的 DAEQNUQ9V，现有四块陆地，生成遮罩已消失。
+- `frontend/selfcheck/home-mobile-390x844.png`：DAEQNUQ9V，首屏可见完整地图和 Download PNG；标签在地图下方。
+- `frontend/selfcheck/archipelago-ORRIS4821.png`、`archipelago-WORLD0001.png`、`archipelago-AAAA1111.png`：多座岛屿。
+
+## 仍 pending
+
+- 地图类型集合、风格名称与数量：values_status pending。实现仍用 world / continent / island / archipelago，以及 parchment / ink / atlas。不是已确认产品选项。
+- 下载尺寸像素：pixels=null。本地 standard 960×640，large 1440×960。2048 只是建议，未写成已确认产品尺寸。
+- 地名词表许可仍 pending。地名继续用程序化音节。
+- 域名未定，法律页 DRAFT，分析未选。
+- 研究结论仍为 C_WATCH / NO_CLEAN_NEW_WORD_TODAY。
 
 ## 未做
 
 - 未部署、未推送、未绑域名、未公开发布。
-- 未做 QA 验收，未宣布任何 GO。
-- 未改上游 design/copy/prd/compliance/pricing/research/contracts。
-
-## 已知缺口
-
-- 选项名/数量、下载像素、地名词表许可仍 pending。
-- 域名未定；法律页 DRAFT；分析未选。
-- 研究结论仍 C_WATCH / NO_CLEAN_NEW_WORD_TODAY。
+- 未做 QA，未宣布任何 GO。
+- 上游 214 个文件哈希与 `frontend/.upstream-before.sha256` 一致。
 
 [NEEDS_REVIEW]

@@ -269,3 +269,21 @@ input[type="text"]::placeholder { color: var(--fmg-ink-faint); }
   transition: opacity 0.2s;
 }
 .toast.is-visible { opacity: 1; }
+
+/* Keep the non-frozen map label off the map artwork on small screens. */
+@media (max-width: 860px) {
+  .map-panel {
+    display: flex;
+    flex-direction: column;
+  }
+  .map-panel__badge {
+    position: static;
+    align-self: flex-end;
+    margin: 6px 8px 8px;
+    max-width: none;
+    top: auto;
+    right: auto;
+  }
+}
+
+.map-overlay[hidden] { display: none !important; }
