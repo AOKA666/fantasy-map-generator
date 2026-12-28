@@ -46,7 +46,7 @@ a:hover { color: var(--fmg-secondary-hover); }
 .brand img, .brand svg { width: 28px; height: 28px; flex-shrink: 0; }
 .brand__name { white-space: nowrap; }
 .nav-anchors { display: flex; gap: 20px; list-style: none; margin: 0; padding: 0; font-size: var(--fmg-fs-sm); font-weight: 600; }
-.nav-anchors a { color: var(--fmg-ink-muted); text-decoration: none; }
+.nav-anchors a { color: var(--fmg-ink-muted); text-decoration: none; white-space: nowrap; }
 .nav-anchors a:hover { color: var(--fmg-ink); }
 
 .tool-hero { width: min(100% - 32px, var(--fmg-max)); margin: 28px auto 0; }
@@ -195,6 +195,12 @@ input[type="text"]::placeholder { color: var(--fmg-ink-faint); }
   .how-steps { grid-template-columns: 1fr; }
   .brand__name { font-size: 0.95rem; }
   .nav-anchors { gap: 12px; }
+}
+@media (max-width: 640px) {
+  .site-header { height: auto; min-height: var(--fmg-header-h); }
+  .site-header__inner { flex-wrap: wrap; row-gap: 6px; padding: 8px 0; }
+  .site-header nav { width: 100%; }
+  .nav-anchors { gap: 16px; }
 }
 @media (max-width: 420px) {
   .site-header__inner { width: calc(100% - 20px); }
