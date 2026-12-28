@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Fantasy Map Generator">
+  <rect width="32" height="32" rx="4" fill="#E6D9C4"/>
+  <rect x="3" y="3" width="26" height="26" rx="2" fill="none" stroke="#A68B5B" stroke-width="1.5"/>
+  <!-- simplified land mass -->
+  <path d="M8,18 C10,12 16,11 20,14 C24,17 23,22 18,24 C13,26 7,23 8,18 Z" fill="#6A8B96"/>
+  <path d="M11,17 C13,14 17,14 19,17 C20,19 17,21 14,21 C11,21 10,19 11,17 Z" fill="#C9B896"/>
+  <!-- N pointer -->
+  <path d="M16,7 L17.5,12 L16,11 L14.5,12 Z" fill="#9C2F2F"/>
+</svg>

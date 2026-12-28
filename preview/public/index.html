@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fantasy Map Generator – Free World Maps, No Signup</title>
+  <meta name="description" content="Generate a fantasy world map in your browser. Pick a seed and style, then download a PNG. Free, no signup, no watermark." />
+  <link rel="canonical" href="https://[DOMAIN]/" />
+  <meta name="robots" content="index,follow" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/design-system.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://[DOMAIN]/#app",
+      "name": "Fantasy Map Generator",
+      "url": "https://[DOMAIN]/",
+      "description": "Generate a fantasy world map in your browser. Pick a seed and style, then download a PNG. Free, no signup, no watermark.",
+      "applicationCategory": "DesignApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://[DOMAIN]/#faq",
+      "url": "https://[DOMAIN]/",
+      "inLanguage": "en",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can I create fantasy maps online for free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. You can generate a fantasy world map on this page and download it as a PNG for free, with no signup and no watermark."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I create my own fantasy map?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open this page and a map is generated for you. Click New map or change the seed to get a different layout, choose a map type and style, then click Download PNG to save it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I get the same map again?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Enter the same seed with the same map type, style and size, and the generator creates the same map again. Use Copy seed to keep the seed for later."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need an account?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. You can generate and download maps without creating an account or signing in."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use this fantasy map generator on my phone?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The generator is built to work in mobile browsers as well as on desktop, so you can generate a map and download the PNG from your phone."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does this site save the maps I make?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Maps are generated in your browser and are not uploaded to this site's servers. Download any map you want to keep."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="brand" href="/"><img src="/assets/logo.svg" width="28" height="28" alt="" /><span class="brand__name">Fantasy Map Generator</span></a>
+    <nav aria-label="Site">
+      <ul class="nav-anchors">
+        <li><a href="/world-map-generator">World</a></li>
+        <li><a href="/continent-map-generator">Continent</a></li>
+        <li><a href="/island-map-generator">Island</a></li>
+        <li><a href="/dnd-map-generator">D&amp;D</a></li>
+        <li><a href="#how-it-works">How it works</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a class="nav-cta" href="#main">New map</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="tool-hero">
+    <div class="tool-hero__intro">
+      <p class="tool-hero__eyebrow">Free · No signup · No watermark</p>
+      <h1>Fantasy Map <span class="accent">Generator</span></h1>
+      <p class="lede">Create a fantasy world map in one click. Change the seed or style until it fits your story, then download it.</p>
+    </div>
+    <div class="tool-stage">
+      <div class="control-toolbar" aria-label="Map controls">
+        <div class="toolbar-field">
+          <label for="mapType">Map type</label>
+          <!-- Option labels are design placeholders; values_status pending -->
+          <select id="mapType">
+            <option value="world" selected>World</option>
+            <option value="continent">Continent</option>
+            <option value="island">Island</option>
+            <option value="archipelago">Archipelago</option>
+          </select>
+        </div>
+        <div class="toolbar-field">
+          <label for="style">Style</label>
+          <select id="style">
+            <option value="parchment" selected>Parchment</option>
+            <option value="ink">Ink</option>
+            <option value="atlas">Atlas</option>
+          </select>
+        </div>
+        <div class="toolbar-field">
+          <label for="size">Size</label>
+          <select id="size">
+            <option value="standard" selected>Standard</option>
+            <option value="large">Large</option>
+          </select>
+        </div>
+        <div class="toolbar-field toolbar-field--seed">
+          <label for="seed">Seed</label>
+          <div class="seed-row">
+            <input id="seed" type="text" value="" placeholder="Letters and numbers" maxlength="32" autocomplete="off" spellcheck="false" aria-invalid="false" />
+            <button type="button" class="btn btn--ghost" id="random-seed-btn" aria-label="Random seed" title="Random seed">Random</button>
+            <button type="button" class="btn btn--ghost" id="copy-seed-btn">Copy</button>
+          </div>
+          <span id="seed-hint" class="hint">Letters and numbers</span>
+          <span id="option-hint" class="field-error" hidden></span>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" class="btn btn--secondary" id="new-map-btn">New map</button>
+          <button type="button" class="btn btn--primary btn--download" id="download-btn">Download PNG</button>
+        </div>
+      </div>
+      <div class="map-panel">
+        <div class="map-panel__canvas">
+          <canvas id="map-canvas" width="960" height="640" role="img" aria-label="Generated fantasy world map"></canvas>
+        </div>
+        <div class="map-panel__badge" aria-hidden="true">Generated fantasy world map</div>
+        <div id="map-overlay" class="map-overlay" hidden>
+          <div id="map-overlay-text"></div>
+        </div>
+      </div>
+      <div class="tool-actions-bar">
+        <p class="seed-display" id="seed-display">Seed: —</p>
+        <p class="assist">Free, no signup, no watermark.</p>
+        <p id="download-status" class="download-status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  
+  <section class="section" id="sample-maps" aria-labelledby="samples-heading">
+    <p class="section__eyebrow">Sample maps</p>
+    <h2 id="samples-heading">Made with this generator</h2>
+    <div class="sample-gallery" id="sample-gallery">
+      <article class="sample-card">
+        <canvas width="480" height="320" data-seed="ORRIS4821" data-type="world" data-style="parchment" aria-label="Sample world map"></canvas>
+        <div class="sample-card__meta"><strong>World map</strong>Seed ORRIS4821 · Parchment</div>
+      </article>
+      <article class="sample-card">
+        <canvas width="480" height="320" data-seed="ISLE7KALM" data-type="island" data-style="parchment" aria-label="Sample island map"></canvas>
+        <div class="sample-card__meta"><strong>Island map</strong>Seed ISLE7KALM · Parchment</div>
+      </article>
+      <article class="sample-card">
+        <canvas width="480" height="320" data-seed="REALM9THOR" data-type="continent" data-style="atlas" aria-label="Sample continent map"></canvas>
+        <div class="sample-card__meta"><strong>Continent map</strong>Seed REALM9THOR · Atlas</div>
+      </article>
+      <article class="sample-card">
+        <canvas width="480" height="320" data-seed="ARCH4MIR" data-type="archipelago" data-style="ink" aria-label="Sample archipelago map"></canvas>
+        <div class="sample-card__meta"><strong>Archipelago</strong>Seed ARCH4MIR · Ink</div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="map-generators" aria-labelledby="generators-heading">
+    <h2 id="generators-heading">Map generators</h2>
+    <div class="how-steps">
+      <article class="how-step">
+        <h3><a href="/world-map-generator">Fantasy world map generator</a></h3>
+        <p>Opens on a world map, with several landmasses, oceans and distant islands.</p>
+      </article>
+      <article class="how-step">
+        <h3><a href="/continent-map-generator">Continent map generator</a></h3>
+        <p>Opens on one landmass with ocean around it.</p>
+      </article>
+      <article class="how-step">
+        <h3><a href="/island-map-generator">Island map generator</a></h3>
+        <p>Opens on one main island, with a few islets.</p>
+      </article>
+      <article class="how-step">
+        <h3><a href="/dnd-map-generator">D&amp;D map generator</a></h3>
+        <p>Campaign world and region maps. It does not make dungeon maps or battle maps.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="how-it-works" aria-labelledby="how-heading">
+    <h2 id="how-heading">How it works</h2>
+    <div class="how-steps">
+      <article class="how-step">
+        <h3>Generate a world map</h3>
+        <p>Open the page and a fantasy world map is ready, with land, oceans, coastlines and place names.</p>
+      </article>
+      <article class="how-step">
+        <h3>Try new seeds, map types and styles</h3>
+        <p>Click New map for a different layout, or type a seed to bring back a map you liked. Switch the map type or style to change the look.</p>
+      </article>
+      <article class="how-step">
+        <h3>Download your map as a PNG</h3>
+        <p>Click Download PNG to save the map to your device. The file matches what you see on the page.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-heading">
+    <h2 id="faq-heading">FAQ</h2>
+    <div class="faq-list">
+      <article class="faq-item">
+        <h3>Can I create fantasy maps online for free?</h3>
+        <p>Yes. You can generate a fantasy world map on this page and download it as a PNG for free, with no signup and no watermark.</p>
+      </article>
+      <article class="faq-item">
+        <h3>How do I create my own fantasy map?</h3>
+        <p>Open this page and a map is generated for you. Click New map or change the seed to get a different layout, choose a map type and style, then click Download PNG to save it.</p>
+      </article>
+      <article class="faq-item">
+        <h3>Can I get the same map again?</h3>
+        <p>Yes. Enter the same seed with the same map type, style and size, and the generator creates the same map again. Use Copy seed to keep the seed for later.</p>
+      </article>
+      <article class="faq-item">
+        <h3>Do I need an account?</h3>
+        <p>No. You can generate and download maps without creating an account or signing in.</p>
+      </article>
+      <article class="faq-item">
+        <h3>Can I use this fantasy map generator on my phone?</h3>
+        <p>Yes. The generator is built to work in mobile browsers as well as on desktop, so you can generate a map and download the PNG from your phone.</p>
+      </article>
+      <article class="faq-item">
+        <h3>Does this site save the maps I make?</h3>
+        <p>No. Maps are generated in your browser and are not uploaded to this site's servers. Download any map you want to keep.</p>
+      </article>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <ul class="footer-links">
+      <li><a href="/world-map-generator">World map</a></li>
+      <li><a href="/continent-map-generator">Continent map</a></li>
+      <li><a href="/island-map-generator">Island map</a></li>
+      <li><a href="/dnd-map-generator">D&amp;D map</a></li>
+      <li><a href="/privacy">Privacy</a></li>
+      <li><a href="/terms">Terms</a></li>
+      <li><a href="/contact">Contact</a></li>
+    </ul>
+    <p class="footer-disclaimer">Not affiliated with Azgaar's Fantasy Map Generator or Inkarnate.</p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="/js/map-generator.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>

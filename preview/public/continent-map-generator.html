@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Continent Map Generator – Free Fantasy Continent Maps</title>
+  <meta name="description" content="Generate a fantasy continent map: one landmass ringed by ocean. Free PNG download, no signup, no watermark." />
+  <link rel="canonical" href="https://[DOMAIN]/continent-map-generator" />
+  <meta name="robots" content="index,follow" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/design-system.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://[DOMAIN]/continent-map-generator#app",
+      "name": "Continent Map Generator",
+      "url": "https://[DOMAIN]/continent-map-generator",
+      "description": "Generate a fantasy continent map: one landmass ringed by ocean. Free PNG download, no signup, no watermark.",
+      "applicationCategory": "DesignApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://[DOMAIN]/continent-map-generator#faq",
+      "url": "https://[DOMAIN]/continent-map-generator",
+      "inLanguage": "en",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does the continent map generator create?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A fantasy continent map with one main landmass and ocean around it. Map type starts on Continent."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is a continent map different from a world map?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "World spreads several landmasses and islands across the canvas. Continent keeps the view on one landmass."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I download the continent map?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Download PNG saves the map on the page, free, with no signup and no watermark."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I get the same continent again?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Use the same seed with Continent, and the same style and size."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="brand" href="/"><img src="/assets/logo.svg" width="28" height="28" alt="" /><span class="brand__name">Fantasy Map Generator</span></a>
+    <nav aria-label="Site">
+      <ul class="nav-anchors">
+        <li><a href="/world-map-generator">World</a></li>
+        <li><a href="/continent-map-generator" aria-current="page">Continent</a></li>
+        <li><a href="/island-map-generator">Island</a></li>
+        <li><a href="/dnd-map-generator">D&amp;D</a></li>
+        <li><a href="/#how-it-works">How it works</a></li>
+        <li><a href="/#faq">FAQ</a></li>
+        <li><a class="nav-cta" href="#main">New map</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="tool-hero tool-hero--inner">
+    <div class="tool-hero__intro">
+      <p class="tool-hero__eyebrow">Continent maps · One landmass</p>
+      <h1>Continent Map Generator</h1>
+      <p class="lede">This page opens on a continent map: one landmass with ocean around it. Change the seed or style, then download the PNG.</p>
+    </div>
+    <div class="tool-stage">
+      <div class="control-toolbar" aria-label="Map controls">
+        <div class="toolbar-field">
+          <label for="mapType">Map type</label>
+          <!-- Option labels are design placeholders; values_status pending -->
+          <select id="mapType">
+            <option value="world">World</option>
+            <option value="continent" selected>Continent</option>
+            <option value="island">Island</option>
+            <option value="archipelago">Archipelago</option>
+          </select>
+        </div>
+        <div class="toolbar-field">
+          <label for="style">Style</label>
+          <select id="style">
+            <option value="parchment" selected>Parchment</option>
+            <option value="ink">Ink</option>
+            <option value="atlas">Atlas</option>
+          </select>
+        </div>
+        <div class="toolbar-field">
+          <label for="size">Size</label>
+          <select id="size">
+            <option value="standard" selected>Standard</option>
+            <option value="large">Large</option>
+          </select>
+        </div>
+        <div class="toolbar-field toolbar-field--seed">
+          <label for="seed">Seed</label>
+          <div class="seed-row">
+            <input id="seed" type="text" value="" placeholder="Letters and numbers" maxlength="32" autocomplete="off" spellcheck="false" aria-invalid="false" />
+            <button type="button" class="btn btn--ghost" id="random-seed-btn" aria-label="Random seed" title="Random seed">Random</button>
+            <button type="button" class="btn btn--ghost" id="copy-seed-btn">Copy</button>
+          </div>
+          <span id="seed-hint" class="hint">Letters and numbers</span>
+          <span id="option-hint" class="field-error" hidden></span>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" class="btn btn--secondary" id="new-map-btn">New map</button>
+          <button type="button" class="btn btn--primary btn--download" id="download-btn">Download PNG</button>
+        </div>
+      </div>
+      <div class="map-panel">
+        <div class="map-panel__canvas">
+          <canvas id="map-canvas" width="960" height="640" role="img" aria-label="Generated fantasy world map"></canvas>
+        </div>
+        <div class="map-panel__badge" aria-hidden="true">Generated fantasy world map</div>
+        <div id="map-overlay" class="map-overlay" hidden>
+          <div id="map-overlay-text"></div>
+        </div>
+      </div>
+      <div class="tool-actions-bar">
+        <p class="seed-display" id="seed-display">Seed: —</p>
+        <p class="assist">Free, no signup, no watermark.</p>
+        <p id="download-status" class="download-status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <section class="section" aria-labelledby="continent-what">
+    <h2 id="continent-what">What a continent map draws here</h2>
+    <div class="how-steps">
+      <article class="how-step">
+        <h3>One landmass</h3>
+        <p>Continent draws one main landmass, with ocean on the outside, rather than several continents spread across the canvas.</p>
+      </article>
+      <article class="how-step">
+        <h3>A realm-scale title</h3>
+        <p>The title treats the map as one realm. Rivers, mountains, forests and towns sit on that land, so the map reads as a single region.</p>
+      </article>
+      <article class="how-step">
+        <h3>A drawn map, not a grid</h3>
+        <p>The continent is shown as coastline, terrain and place names. There is no overlay grid on the map.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="continent-use">
+    <h2 id="continent-use">When to use a continent map</h2>
+    <div class="faq-list">
+      <article class="faq-item">
+        <h3>One campaign or one region</h3>
+        <p>Use Continent when the story stays on one landmass and you want the surrounding ocean in the frame, without other continents competing for space.</p>
+      </article>
+      <article class="faq-item">
+        <h3>World or island instead</h3>
+        <p>If you need several continents and distant islands, open the <a href="/world-map-generator">fantasy world map generator</a>. If the land should be a single island, open the <a href="/island-map-generator">island map generator</a>.</p>
+      </article>
+      <article class="faq-item">
+        <h3>What this page does not do</h3>
+        <p>You cannot drag or rename labels. Downloads are PNG only. The generator runs in your browser and does not use AI. It does not draw city street maps.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="continent-how">
+    <h2 id="continent-how">How to make a continent map</h2>
+    <div class="how-steps">
+      <article class="how-step">
+        <h3>Open the page</h3>
+        <p>Map type is set to Continent when the page loads, and a continent map is drawn for you.</p>
+      </article>
+      <article class="how-step">
+        <h3>Try another layout</h3>
+        <p>Click New map for a new seed, or type a seed you saved. Choose Parchment, Ink or Atlas, and Standard or Large.</p>
+      </article>
+      <article class="how-step">
+        <h3>Download the PNG</h3>
+        <p>Click Download PNG to save the continent you see. It is free, with no signup and no watermark.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-heading">
+    <h2 id="faq-heading">FAQ</h2>
+    <div class="faq-list">
+      <article class="faq-item">
+        <h3>What does the continent map generator create?</h3>
+        <p>A fantasy continent map with one main landmass and ocean around it. Map type starts on Continent.</p>
+      </article>
+      <article class="faq-item">
+        <h3>How is a continent map different from a world map?</h3>
+        <p>World spreads several landmasses and islands across the canvas. Continent keeps the view on one landmass.</p>
+      </article>
+      <article class="faq-item">
+        <h3>Can I download the continent map?</h3>
+        <p>Yes. Download PNG saves the map on the page, free, with no signup and no watermark.</p>
+      </article>
+      <article class="faq-item">
+        <h3>Can I get the same continent again?</h3>
+        <p>Yes. Use the same seed with Continent, and the same style and size.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="map-generators" aria-labelledby="generators-heading">
+    <h2 id="generators-heading">Other map generators</h2>
+    <div class="how-steps">
+      <article class="how-step">
+        <h3><a href="/">Fantasy Map Generator</a></h3>
+        <p>The main tool. It opens on a world map, and you can switch map type in the toolbar.</p>
+      </article>
+      <article class="how-step">
+        <h3><a href="/world-map-generator">Fantasy world map generator</a></h3>
+        <p>Several landmasses, oceans and distant islands.</p>
+      </article>
+      <article class="how-step">
+        <h3><a href="/island-map-generator">Island map generator</a></h3>
+        <p>One main island, with a few islets.</p>
+      </article>
+      <article class="how-step">
+        <h3><a href="/dnd-map-generator">D&amp;D map generator</a></h3>
+        <p>Campaign world and region maps. Not dungeon or battle maps.</p>
+      </article>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <ul class="footer-links">
+      <li><a href="/">Fantasy Map Generator</a></li>
+      <li><a href="/world-map-generator">World map</a></li>
+      <li><a href="/continent-map-generator">Continent map</a></li>
+      <li><a href="/island-map-generator">Island map</a></li>
+      <li><a href="/dnd-map-generator">D&amp;D map</a></li>
+      <li><a href="/privacy">Privacy</a></li>
+      <li><a href="/terms">Terms</a></li>
+      <li><a href="/contact">Contact</a></li>
+    </ul>
+    <p class="footer-disclaimer">Not affiliated with Azgaar's Fantasy Map Generator or Inkarnate.</p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="/js/map-generator.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
