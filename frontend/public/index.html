@@ -104,18 +104,8 @@
       <p class="lede">Create a fantasy world map in one click. Change the seed or style until it fits your story, then download it.</p>
     </div>
     <div class="tool-stage">
-      <aside class="control-panel" aria-label="Map controls">
-        <p class="control-panel__title">Map controls</p>
-        <div class="field">
-          <label for="seed">Seed</label>
-          <div class="seed-row">
-            <input id="seed" type="text" value="" placeholder="Letters and numbers" maxlength="32" autocomplete="off" spellcheck="false" aria-invalid="false" />
-            <button type="button" class="btn btn--ghost" id="random-seed-btn" aria-label="Random seed" title="Random seed">Random seed</button>
-            <button type="button" class="btn btn--ghost" id="copy-seed-btn">Copy seed</button>
-          </div>
-          <span id="seed-hint" class="hint">Letters and numbers</span>
-        </div>
-        <div class="field">
+      <div class="control-toolbar" aria-label="Map controls">
+        <div class="toolbar-field">
           <label for="mapType">Map type</label>
           <!-- Option labels are design placeholders; values_status pending -->
           <select id="mapType">
@@ -125,7 +115,7 @@
             <option value="archipelago">Archipelago</option>
           </select>
         </div>
-        <div class="field">
+        <div class="toolbar-field">
           <label for="style">Style</label>
           <select id="style">
             <option value="parchment" selected>Parchment</option>
@@ -133,22 +123,31 @@
             <option value="atlas">Atlas</option>
           </select>
         </div>
-        <div class="field">
+        <div class="toolbar-field">
           <label for="size">Size</label>
           <select id="size">
             <option value="standard" selected>Standard</option>
             <option value="large">Large</option>
           </select>
+        </div>
+        <div class="toolbar-field toolbar-field--seed">
+          <label for="seed">Seed</label>
+          <div class="seed-row">
+            <input id="seed" type="text" value="" placeholder="Letters and numbers" maxlength="32" autocomplete="off" spellcheck="false" aria-invalid="false" />
+            <button type="button" class="btn btn--ghost" id="random-seed-btn" aria-label="Random seed" title="Random seed">Random</button>
+            <button type="button" class="btn btn--ghost" id="copy-seed-btn">Copy</button>
+          </div>
+          <span id="seed-hint" class="hint">Letters and numbers</span>
           <span id="option-hint" class="field-error" hidden></span>
         </div>
-        <div class="btn-row">
+        <div class="toolbar-actions">
           <button type="button" class="btn btn--secondary" id="new-map-btn">New map</button>
+          <button type="button" class="btn btn--primary btn--download" id="download-btn">Download PNG</button>
         </div>
-        <button type="button" class="btn btn--primary btn--block btn--download" id="download-btn">Download PNG</button>
         <p id="download-status" class="download-status" role="status" aria-live="polite"></p>
         <p class="assist">Free, no signup, no watermark.</p>
         <p class="seed-display" id="seed-display">Seed: —</p>
-      </aside>
+      </div>
       <div class="map-panel">
         <div class="map-panel__canvas">
           <canvas id="map-canvas" width="960" height="640" role="img" aria-label="Generated fantasy world map"></canvas>

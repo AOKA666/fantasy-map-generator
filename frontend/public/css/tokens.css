@@ -16,9 +16,9 @@
   --fmg-brass: #A68B5B;
 
   /* Map palette */
-  --fmg-ocean: #6A8B96;
-  --fmg-ocean-deep: #3E5C66;
-  --fmg-ocean-shallow: #8BA8B0;
+  --fmg-ocean: #E2D5B0;
+  --fmg-ocean-deep: #C9B896;
+  --fmg-ocean-shallow: #EDE4C9;
   --fmg-land: #C9B896;
   --fmg-land-light: #DFD2B8;
   --fmg-land-dark: #A89068;
@@ -71,10 +71,10 @@
 
   /* Elevation */
   --fmg-shadow-panel: 0 1px 0 rgba(31, 26, 20, 0.06), 0 8px 24px rgba(31, 26, 20, 0.08);
-  --fmg-shadow-map: inset 0 0 0 1px rgba(31, 26, 20, 0.12), 0 12px 40px rgba(62, 92, 102, 0.18);
+  --fmg-shadow-map: inset 0 0 0 1px rgba(31, 26, 20, 0.12), 0 12px 40px rgba(31, 26, 20, 0.14);
 
   /* Layout */
-  --fmg-max: 1120px;
+  --fmg-max: 1180px;
   --fmg-header-h: 56px;
-  --fmg-control-w: 360px;
+  --fmg-control-w: 100%;
 }

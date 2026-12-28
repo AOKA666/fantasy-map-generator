@@ -58,13 +58,23 @@ a:hover { color: var(--fmg-secondary-hover); }
 }
 .tool-hero__intro .lede { margin: 0; font-size: var(--fmg-fs-lg); color: var(--fmg-ink-muted); max-width: 40rem; }
 
-.tool-stage { display: grid; grid-template-columns: var(--fmg-control-w) 1fr; gap: 20px; align-items: start; }
-.control-panel {
+.tool-stage {
+  display: flex; flex-direction: column; gap: 12px;
   background: var(--fmg-paper-raised); border: 1px solid var(--fmg-line);
   border-radius: var(--fmg-radius-lg); box-shadow: var(--fmg-shadow-panel);
-  padding: 16px; display: flex; flex-direction: column; gap: 14px;
+  padding: 12px;
 }
-.control-panel__title { margin: 0; font-family: var(--fmg-font-display); font-size: 1rem; font-weight: 700; }
+.control-toolbar {
+  display: flex; flex-wrap: wrap; align-items: end; gap: 10px 12px;
+}
+.toolbar-field { display: flex; flex-direction: column; gap: 4px; min-width: 110px; }
+.toolbar-field--seed { flex: 1 1 220px; min-width: 200px; }
+.toolbar-field label {
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--fmg-ink-muted);
+}
+.toolbar-field .hint { font-size: var(--fmg-fs-xs); color: var(--fmg-ink-faint); }
+.toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-left: auto; }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field label { font-size: var(--fmg-fs-sm); font-weight: 600; color: var(--fmg-ink); }
 .field .hint { font-size: var(--fmg-fs-xs); color: var(--fmg-ink-faint); }
@@ -90,15 +100,16 @@ input[type="text"]::placeholder { color: var(--fmg-ink-faint); }
 .btn--ghost { background: var(--fmg-paper-deep); color: var(--fmg-ink); border-color: var(--fmg-line); padding: 8px 10px; }
 .btn--block { width: 100%; }
 .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-.assist { font-size: var(--fmg-fs-xs); color: var(--fmg-ink-muted); margin: 0; text-align: center; }
+.assist { font-size: var(--fmg-fs-xs); color: var(--fmg-ink-muted); margin: 0; width: 100%; }
 .seed-display {
   font-family: var(--fmg-font-map); font-size: var(--fmg-fs-sm); color: var(--fmg-ink-muted);
-  margin: 0; padding-top: 4px; border-top: 1px dashed var(--fmg-line);
+  margin: 0; width: 100%;
 }
+.control-toolbar .download-status { width: 100%; margin: 0; }
 
 .map-panel {
-  position: relative; background: var(--fmg-ocean-deep); border-radius: var(--fmg-radius-lg);
-  box-shadow: var(--fmg-shadow-map); overflow: hidden; min-height: 420px; border: 1px solid var(--fmg-line-strong);
+  position: relative; background: #2A2218; border-radius: var(--fmg-radius-md);
+  box-shadow: var(--fmg-shadow-map); overflow: hidden; min-height: 420px; border: 2px solid #3A3024;
 }
 .map-panel__canvas { width: 100%; aspect-ratio: 960 / 640; background: var(--fmg-ocean); }
 .map-panel__canvas svg { width: 100%; height: 100%; }
@@ -167,9 +178,9 @@ input[type="text"]::placeholder { color: var(--fmg-ink-faint); }
 .footer-disclaimer { margin: 0; font-size: var(--fmg-fs-xs); color: var(--fmg-ink-faint); max-width: 48rem; }
 
 @media (max-width: 860px) {
-  .tool-stage { grid-template-columns: 1fr; }
-  .control-panel { order: 2; }
-  .map-panel { order: 1; min-height: 280px; }
+  .map-panel { min-height: 280px; }
+  .toolbar-actions { margin-left: 0; width: 100%; }
+  .toolbar-actions .btn { flex: 1 1 auto; }
   .how-steps { grid-template-columns: 1fr; }
   .brand__name { font-size: 0.95rem; }
   .nav-anchors { gap: 12px; }
@@ -182,7 +193,8 @@ input[type="text"]::placeholder { color: var(--fmg-ink-faint); }
 }
 
 .seed-row .btn { white-space: nowrap; }
-.btn--download { width: 100%; }
+.btn--download { min-width: 140px; }
+.control-toolbar .btn--download { width: auto; }
 .field-ok {
   font-size: var(--fmg-fs-xs);
   color: #3F6B4F;
@@ -193,24 +205,25 @@ input[type="text"]::placeholder { color: var(--fmg-ink-faint); }
 }
 .download-status { margin: 0; }
 
-/* Mobile success layout: Download PNG sits directly under the fully visible map.
-   Desktop two-column layout is unchanged. */
+/* Mobile: map first visually is already the case (toolbar above map). */
 @media (max-width: 860px) {
-  .control-panel { display: flex; flex-direction: column; }
-  .control-panel > .btn--download { order: -3; }
-  .control-panel > .download-status { order: -2; }
-  .control-panel > .assist { order: -1; }
   .map-panel { min-height: 0; }
+  .control-toolbar { align-items: stretch; }
+  .toolbar-actions { order: 20; }
+  .control-toolbar > .download-status { order: 21; }
+  .control-toolbar > .assist { order: 22; }
+  .control-toolbar > .seed-display { order: 23; }
 }
 @media (max-width: 420px) {
   .tool-hero { margin-top: 14px; }
   .tool-hero__intro { margin-bottom: 10px; }
   .tool-hero__intro h1 { font-size: 1.65rem; margin-bottom: 6px; }
   .tool-hero__intro .lede { font-size: 0.95rem; }
-  .tool-stage { gap: 10px; }
-  .control-panel { padding: 12px; gap: 10px; }
+  .tool-stage { gap: 8px; padding: 10px; }
   .seed-row { grid-template-columns: 1fr 1fr; }
   .seed-row .btn { padding-left: 8px; padding-right: 8px; }
+  .toolbar-field { min-width: 0; flex: 1 1 45%; }
+  .toolbar-field--seed { flex: 1 1 100%; }
 }
 
 

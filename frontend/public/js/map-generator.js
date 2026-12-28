@@ -1,8 +1,9 @@
 /**
- * Fantasy Map Generator — browser procedural map engine
+ * Fantasy Map Generator — browser procedural map engine (cartographic pass)
  * Same seed + mapType + style + size + labels => same map.
  * Place names: procedural syllables (no third-party list).
  * Option values: values_status pending (PRD candidates).
+ * Drawn symbols and land shapes are original — not copied from any third-party engine.
  */
 (function (global) {
   "use strict";
@@ -15,7 +16,6 @@
   const SIZES = ["standard", "large"];
 
   // Implementation pixel sizes — NOT confirmed product sizes (pixels_status pending).
-  // large 2048 is only a suggestion; local impl uses 1440×960.
   const SIZE_PIXELS = {
     standard: { width: 960, height: 640 },
     large: { width: 1440, height: 960 },
@@ -37,48 +37,59 @@
     seed: { default: "random", pattern: /^[A-Za-z0-9]{1,32}$/ },
   };
 
+  // Parchment: warm paper for land AND sea (no teal ocean).
+  // Ink / atlas stay distinct but share drawn symbols.
   const STYLE_PALETTES = {
     parchment: {
-      ocean: ["#6A8B96", "#547A86", "#3E5C66"],
-      land: ["#DFD2B8", "#C9B896", "#A89068"],
-      mountain: "#8B7355",
-      river: "#4A6E78",
+      ocean: ["#EDE4C9", "#E2D5B0", "#D2C296"],
+      land: ["#D8C49A", "#C4AE7C", "#A88E5C"],
+      mountain: "#2A2218",
+      river: "#3E4A58",
       label: "#2A2218",
-      paper: "#FBF6EC",
+      paper: "#F4EBD8",
       ink: "#1F1A14",
-      brass: "#A68B5B",
-      accent: "#9C2F2F",
-      coast: "#8B7355",
+      brass: "#8A7040",
+      accent: "#8B2E2E",
+      coast: "#2A2218",
+      forest: "#4A5C38",
+      town: "#1F1A14",
+      stain: "#C9A878",
     },
     ink: {
-      ocean: ["#E8E2D6", "#D9D2C4", "#C8C0B0"],
+      ocean: ["#EFE9DC", "#E2DCCE", "#D0C8B8"],
       land: ["#F7F3EA", "#EFE8DA", "#DDD4C2"],
-      mountain: "#2A2218",
-      river: "#5C5348",
+      mountain: "#1F1A14",
+      river: "#4A4338",
       label: "#1F1A14",
       paper: "#FBF6EC",
       ink: "#1F1A14",
       brass: "#5C5348",
       accent: "#1F1A14",
       coast: "#1F1A14",
+      forest: "#2A2218",
+      town: "#1F1A14",
+      stain: "#D4C9B4",
     },
     atlas: {
-      ocean: ["#7AA0B0", "#5E8696", "#3E5C66"],
-      land: ["#D8E2C8", "#C4D4A8", "#A8BC84"],
-      mountain: "#6B5B45",
+      ocean: ["#D8E4DC", "#C4D4C8", "#A8BCAE"],
+      land: ["#E6DCC4", "#D2C4A0", "#B8A878"],
+      mountain: "#5C4A32",
       river: "#3E6E88",
       label: "#1F2A30",
       paper: "#F4F1E8",
       ink: "#1F2A30",
       brass: "#8A7040",
       accent: "#8B2E2E",
-      coast: "#4A5C40",
+      coast: "#2A3A30",
+      forest: "#3A5C40",
+      town: "#1F2A30",
+      stain: "#C8B898",
     },
   };
 
-  const SYLLABLES_A = ["el", "or", "an", "ir", "ul", "ae", "thor", "kal", "mir", "vos", "nar", "sil", "dra", "fen", "lor", "quin", "ash", "bren", "hal", "myr"];
-  const SYLLABLES_B = ["da", "ris", "mere", "gard", "heim", "fell", "wick", "moor", "haven", "march", "crest", "vale", "ford", "spire", "grove", "reach", "holt", "shire", "bay", "point"];
-  const SYLLABLES_C = ["sea", "isle", "cape", "sound", "deep", "pass", "gate", "ridge", "wood", "marsh"];
+  const SYLLABLES_A = ["el", "or", "an", "ir", "ul", "ae", "thor", "kal", "mir", "vos", "nar", "sil", "dra", "fen", "lor", "quin", "ash", "bren", "hal", "myr", "wyn", "thal", "bry", "hel", "gas", "lyn", "dri", "os"];
+  const SYLLABLES_B = ["da", "ris", "mere", "gard", "heim", "fell", "wick", "moor", "haven", "march", "crest", "vale", "ford", "spire", "grove", "reach", "holt", "shire", "bay", "point", "mark", "stead", "keep", "port", "land", "nor"];
+  const SYLLABLES_C = ["sea", "isle", "cape", "sound", "deep", "pass", "gate", "ridge", "wood", "marsh", "expanse", "ocean"];
 
   function hashString(str) {
     let h = 2166136261 >>> 0;
@@ -156,11 +167,25 @@
     const b = SYLLABLES_B[(rng() * SYLLABLES_B.length) | 0];
     let name = a.charAt(0).toUpperCase() + a.slice(1) + b;
     if (kind === "sea") {
-      const c = SYLLABLES_C[(rng() * 5) | 0];
-      name = (rng() > 0.5 ? "Sea of " : "") + a.charAt(0).toUpperCase() + a.slice(1) + (rng() > 0.4 ? b : "");
-      if (!name.startsWith("Sea")) name = name + " " + c;
+      const c = SYLLABLES_C[(rng() * SYLLABLES_C.length) | 0];
+      const root = a.charAt(0).toUpperCase() + a.slice(1) + (rng() > 0.45 ? b : "");
+      if (rng() > 0.55) name = "The " + root + " " + (c === "sea" || c === "ocean" || c === "expanse" ? c.charAt(0).toUpperCase() + c.slice(1) : "Sea");
+      else if (rng() > 0.5) name = "Sea of " + root;
+      else name = "The " + root;
     } else if (kind === "isle") {
-      name = a.charAt(0).toUpperCase() + a.slice(1) + " " + (rng() > 0.5 ? "Keys" : "Isles");
+      name = a.charAt(0).toUpperCase() + a.slice(1) + " " + (rng() > 0.5 ? "Isles" : "Keys");
+    } else if (kind === "town") {
+      const forms = [
+        () => a.charAt(0).toUpperCase() + a.slice(1) + b,
+        () => a.charAt(0).toUpperCase() + a.slice(1) + "ford",
+        () => a.charAt(0).toUpperCase() + a.slice(1) + "wick",
+        () => a.charAt(0).toUpperCase() + a.slice(1) + b + " Keep",
+        () => a.charAt(0).toUpperCase() + a.slice(1) + " Port",
+        () => a.charAt(0).toUpperCase() + a.slice(1) + b + " Haven",
+      ];
+      name = forms[(rng() * forms.length) | 0]();
+    } else if (kind === "realm") {
+      name = a.charAt(0).toUpperCase() + a.slice(1) + b;
     }
     return name.replace(/\s+/g, " ").trim();
   }
@@ -168,36 +193,15 @@
   function thresholdsForType(mapType) {
     switch (mapType) {
       case "continent":
-        return { sea: 0.48, mountain: 0.72, mask: "continent" };
+        return { sea: 0.46, mountain: 0.70, mask: "continent" };
       case "island":
-        return { sea: 0.55, mountain: 0.78, mask: "island" };
+        return { sea: 0.52, mountain: 0.76, mask: "island" };
       case "archipelago":
-        return { sea: 0.58, mountain: 0.8, mask: "archipelago" };
+        return { sea: 0.56, mountain: 0.78, mask: "archipelago" };
       case "world":
       default:
-        return { sea: 0.5, mountain: 0.74, mask: "world" };
+        return { sea: 0.48, mountain: 0.71, mask: "world" };
     }
-  }
-
-  function maskFactor(nx, ny, mask, rngTable) {
-    const dx = nx - 0.5;
-    const dy = ny - 0.5;
-    const r = Math.sqrt(dx * dx + dy * dy);
-    if (mask === "continent") {
-      return clamp(1.15 - r * 1.8 + (fbm(nx * 2, ny * 2, rngTable, 2) - 0.5) * 0.25, 0, 1.2);
-    }
-    if (mask === "island") {
-      return clamp(1.05 - r * 2.4 + (fbm(nx * 3, ny * 3, rngTable, 2) - 0.5) * 0.2, 0, 1.1);
-    }
-    if (mask === "archipelago") {
-      const cell = fbm(nx * 6, ny * 5, rngTable, 3);
-      const blob = clamp(0.9 - r * 1.4, 0.15, 1);
-      return clamp(blob * (0.35 + cell * 0.9), 0, 1.15);
-    }
-    // world: multiple landmass bias
-    const a = fbm(nx * 1.4 + 2, ny * 1.2, rngTable, 2);
-    const b = fbm(nx * 2.2 - 1, ny * 1.8 + 3, rngTable, 2);
-    return clamp(0.75 + (a - 0.5) * 0.5 + (b - 0.5) * 0.35 - Math.pow(Math.abs(dy) * 1.1, 1.4) * 0.15, 0.2, 1.25);
   }
 
   function hexToRgb(hex) {
@@ -218,12 +222,6 @@
     return `rgb(${r},${g},${bl})`;
   }
 
-  /**
-   * @param {object} input
-   * @param {HTMLCanvasElement} canvas
-   * @returns {{ ok: true, seed: string, width: number, height: number, isPlaceholder: false } | { ok: false, error: string, isPlaceholder: true }}
-   */
-
   function placeCenters(rng, count, minDist, margin) {
     const pts = [];
     let guard = 0;
@@ -240,63 +238,104 @@
     return pts;
   }
 
+  /**
+   * Build overlapping elliptical lobes that read as continents / islands.
+   * World maps get one dominant irregular continent plus a secondary mass —
+   * not four equal potato blobs in the corners.
+   */
   function buildLandmasses(seed, mapType) {
-    const rng = makeRng(seed, "landmasses|" + mapType + "|v2");
+    const rng = makeRng(seed, "landmasses|" + mapType + "|v3");
     const blobs = [];
-    function add(cx, cy, rx, ry, ox, oy) {
-      blobs.push({ cx, cy, rx, ry, ox, oy });
+    function add(cx, cy, rx, ry, ox, oy, jagged) {
+      blobs.push({
+        cx, cy, rx, ry, ox, oy,
+        jagged: jagged == null ? 1 : jagged,
+      });
     }
+
     if (mapType === "continent") {
-      const cx = 0.46 + rng() * 0.08;
-      const cy = 0.46 + rng() * 0.08;
-      add(cx, cy, 0.34 + rng() * 0.06, 0.30 + rng() * 0.05, rng() * 8, rng() * 8);
-      // one or two lobes so the continent is not a plain oval
-      add(cx + (rng() - 0.5) * 0.16, cy + (rng() - 0.5) * 0.14, 0.18 + rng() * 0.05, 0.16 + rng() * 0.04, rng() * 8, rng() * 8);
-      if (rng() > 0.35) {
-        add(0.16 + rng() * 0.1, 0.72 + rng() * 0.1, 0.055, 0.045, rng() * 8, rng() * 8);
+      const cx = 0.48 + (rng() - 0.5) * 0.08;
+      const cy = 0.48 + (rng() - 0.5) * 0.08;
+      // Large primary body
+      add(cx, cy, 0.38 + rng() * 0.06, 0.34 + rng() * 0.05, rng() * 10, rng() * 10, 1.35);
+      // Connected lobes / peninsulas
+      const lobes = 3 + ((rng() * 2) | 0);
+      for (let i = 0; i < lobes; i++) {
+        const ang = (i / lobes) * Math.PI * 2 + rng() * 0.6;
+        const dist = 0.16 + rng() * 0.14;
+        add(
+          cx + Math.cos(ang) * dist,
+          cy + Math.sin(ang) * dist * 0.9,
+          0.16 + rng() * 0.1,
+          0.13 + rng() * 0.08,
+          rng() * 10,
+          rng() * 10,
+          1.4
+        );
+      }
+      // Small offshore islet
+      if (rng() > 0.4) {
+        const ang = rng() * Math.PI * 2;
+        add(cx + Math.cos(ang) * 0.42, cy + Math.sin(ang) * 0.38, 0.05 + rng() * 0.03, 0.04 + rng() * 0.025, rng() * 8, rng() * 8, 1.2);
       }
     } else if (mapType === "island") {
-      const cx = 0.46 + rng() * 0.08;
-      const cy = 0.46 + rng() * 0.08;
-      add(cx, cy, 0.22 + rng() * 0.04, 0.20 + rng() * 0.04, rng() * 8, rng() * 8);
-      add(cx + (rng() - 0.5) * 0.08, cy + (rng() - 0.5) * 0.08, 0.12 + rng() * 0.03, 0.11 + rng() * 0.03, rng() * 8, rng() * 8);
+      const cx = 0.48 + (rng() - 0.5) * 0.06;
+      const cy = 0.48 + (rng() - 0.5) * 0.06;
+      add(cx, cy, 0.26 + rng() * 0.05, 0.23 + rng() * 0.04, rng() * 10, rng() * 10, 1.5);
+      add(cx + (rng() - 0.5) * 0.12, cy + (rng() - 0.5) * 0.1, 0.14 + rng() * 0.05, 0.12 + rng() * 0.04, rng() * 10, rng() * 10, 1.45);
+      if (rng() > 0.35) {
+        add(cx + (rng() - 0.5) * 0.22, cy + (rng() - 0.5) * 0.2, 0.07 + rng() * 0.03, 0.06 + rng() * 0.025, rng() * 8, rng() * 8, 1.3);
+      }
     } else if (mapType === "archipelago") {
-      const count = 7 + ((rng() * 3) | 0); // 7-9
-      const pts = placeCenters(rng, count, 0.16, 0.12);
+      const count = 8 + ((rng() * 4) | 0);
+      const pts = placeCenters(rng, count, 0.14, 0.1);
       for (const pt of pts) {
-        const rx = 0.055 + rng() * 0.035;
-        const ry = 0.048 + rng() * 0.03;
-        add(pt.x, pt.y, rx, ry, rng() * 8, rng() * 8);
+        const rx = 0.045 + rng() * 0.045;
+        const ry = 0.04 + rng() * 0.04;
+        add(pt.x, pt.y, rx, ry, rng() * 10, rng() * 10, 1.55);
+        if (rng() > 0.55) {
+          add(pt.x + (rng() - 0.5) * 0.04, pt.y + (rng() - 0.5) * 0.04, rx * 0.55, ry * 0.55, rng() * 8, rng() * 8, 1.4);
+        }
       }
     } else {
-      // world: anchor continents on separated slots so they stay distinct
-      const slots = [
-        [0.22, 0.30],
-        [0.74, 0.28],
-        [0.26, 0.70],
-        [0.76, 0.68],
-        [0.50, 0.48],
-      ];
-      for (let i = slots.length - 1; i > 0; i--) {
-        const j = (rng() * (i + 1)) | 0;
-        const tmp = slots[i];
-        slots[i] = slots[j];
-        slots[j] = tmp;
+      // world: one dominant continent + one secondary + optional islets
+      const side = rng() > 0.5 ? 1 : -1;
+      const mainCx = 0.42 + side * 0.06 + (rng() - 0.5) * 0.05;
+      const mainCy = 0.46 + (rng() - 0.5) * 0.08;
+      add(mainCx, mainCy, 0.32 + rng() * 0.06, 0.30 + rng() * 0.05, rng() * 10, rng() * 10, 1.4);
+      const mainLobes = 4 + ((rng() * 2) | 0);
+      for (let i = 0; i < mainLobes; i++) {
+        const ang = (i / mainLobes) * Math.PI * 2 + rng() * 0.5;
+        const dist = 0.14 + rng() * 0.16;
+        add(
+          mainCx + Math.cos(ang) * dist,
+          mainCy + Math.sin(ang) * dist * 0.85,
+          0.12 + rng() * 0.1,
+          0.10 + rng() * 0.08,
+          rng() * 10,
+          rng() * 10,
+          1.45
+        );
       }
-      const count = 4; // always at least four anchored landmasses
-      for (let i = 0; i < count; i++) {
-        const cx = slots[i][0] + (rng() - 0.5) * 0.04;
-        const cy = slots[i][1] + (rng() - 0.5) * 0.04;
-        add(cx, cy, 0.13 + rng() * 0.03, 0.12 + rng() * 0.03, rng() * 8, rng() * 8);
+      // Secondary landmass on the opposite side
+      const secCx = 0.5 - side * 0.28 + (rng() - 0.5) * 0.06;
+      const secCy = 0.55 + (rng() - 0.5) * 0.18;
+      add(secCx, secCy, 0.14 + rng() * 0.05, 0.12 + rng() * 0.04, rng() * 10, rng() * 10, 1.35);
+      add(secCx + (rng() - 0.5) * 0.08, secCy + (rng() - 0.5) * 0.07, 0.08 + rng() * 0.04, 0.07 + rng() * 0.03, rng() * 8, rng() * 8, 1.3);
+      // A couple of small remote islands
+      const islets = 1 + ((rng() * 2) | 0);
+      for (let i = 0; i < islets; i++) {
+        add(0.12 + rng() * 0.76, 0.12 + rng() * 0.76, 0.035 + rng() * 0.025, 0.03 + rng() * 0.02, rng() * 8, rng() * 8, 1.4);
       }
     }
     return blobs;
   }
 
-  function landField(nx, ny, blobs, noiseTable, detailTable, aspect) {
-    // One noise sample per pixel, reused by every landmass, keeps generation deterministic and faster.
-    const n = fbm(nx * 3.2, ny * 2.8, noiseTable, 4);
-    const n2 = fbm(nx * 7.6, ny * 6.8, detailTable, 3);
+  function landField(nx, ny, blobs, noiseTable, detailTable, jaggedTable, aspect) {
+    // Strong multi-octave coast noise so shores read as jagged, not smooth potatoes.
+    const n = fbm(nx * 3.4, ny * 3.0, noiseTable, 5);
+    const n2 = fbm(nx * 9.5, ny * 8.5, detailTable, 4);
+    const n3 = fbm(nx * 18.0, ny * 16.0, jaggedTable, 3);
     let best = -1;
     for (let i = 0; i < blobs.length; i++) {
       const b = blobs[i];
@@ -304,16 +343,23 @@
       const dy = (ny - b.cy) / b.ry;
       const d = Math.sqrt(dx * dx + dy * dy);
       const ang = Math.atan2(dy, dx);
+      const j = b.jagged || 1;
       const lobes =
-        Math.sin(ang * 3 + b.ox) * 0.16 +
-        Math.sin(ang * 5 + b.oy) * 0.10 +
-        Math.sin(ang * 2 + b.ox * 0.7) * 0.08;
-      const edge = d + lobes + (n - 0.5) * 0.62 + (n2 - 0.5) * 0.24;
+        Math.sin(ang * 2.5 + b.ox) * 0.18 * j +
+        Math.sin(ang * 5 + b.oy) * 0.12 * j +
+        Math.sin(ang * 9 + b.ox * 0.7) * 0.08 * j +
+        Math.sin(ang * 14 + b.oy * 1.3) * 0.045 * j;
+      const edge =
+        d +
+        lobes +
+        (n - 0.5) * 0.85 * j +
+        (n2 - 0.5) * 0.42 * j +
+        (n3 - 0.5) * 0.22 * j;
       const v = 1 - edge;
       if (v > best) best = v;
     }
     const edgeDist = Math.min(nx, ny, 1 - nx, 1 - ny);
-    if (edgeDist < 0.03) best -= (0.03 - edgeDist) * 8;
+    if (edgeDist < 0.035) best -= (0.035 - edgeDist) * 10;
     return best;
   }
 
@@ -635,14 +681,14 @@
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     ctx.strokeStyle = color;
-    ctx.globalAlpha = style === "ink" ? 0.6 : 0.78;
+    ctx.globalAlpha = style === "ink" ? 0.72 : 0.9;
     for (const pts of accepted) {
       // Slightly wider toward the mouth.
       const chunks = 6;
       const per = Math.max(1, Math.ceil((pts.length - 1) / chunks));
       for (let c = 0; c < pts.length - 1; c += per) {
         const frac = c / Math.max(1, pts.length - 1);
-        ctx.lineWidth = Math.max(0.9, (0.9 + frac * 0.9) * scale * 1.15);
+        ctx.lineWidth = Math.max(1.15, (1.1 + frac * 1.15) * scale * 1.25);
         ctx.beginPath();
         ctx.moveTo(pts[c].x, pts[c].y);
         const endIdx = Math.min(pts.length - 1, c + per);
@@ -652,6 +698,296 @@
     }
     ctx.restore();
     return accepted.length;
+  }
+
+
+  function sampleLandPoints(heightmap, width, height, seaLevel, thrMountain, rng, opts) {
+    const {
+      count,
+      minH,
+      maxH,
+      step,
+      minDist,
+      preferPeak,
+    } = opts;
+    const pts = [];
+    const margin = Math.max(8, (width * 0.04) | 0);
+    for (let y = margin; y < height - margin; y += step) {
+      for (let x = margin; x < width - margin; x += step) {
+        const h = heightmap[y * width + x];
+        if (h < minH || h > maxH) continue;
+        if (h < seaLevel) continue;
+        // Reject coast fringe for mountains/forests
+        let nearSea = false;
+        const r = 3;
+        for (let oy = -r; oy <= r && !nearSea; oy++) {
+          for (let ox = -r; ox <= r; ox++) {
+            const xx = x + ox;
+            const yy = y + oy;
+            if (xx < 0 || yy < 0 || xx >= width || yy >= height) continue;
+            if (heightmap[yy * width + xx] < seaLevel) {
+              nearSea = true;
+              break;
+            }
+          }
+        }
+        if (nearSea && preferPeak) continue;
+        if (nearSea && opts.rejectCoast) continue;
+        // Local peak preference
+        if (preferPeak) {
+          let higher = 0;
+          for (let oy = -2; oy <= 2; oy++) {
+            for (let ox = -2; ox <= 2; ox++) {
+              if (heightmap[(y + oy) * width + (x + ox)] > h) higher++;
+            }
+          }
+          if (higher > 3) continue;
+        }
+        if (rng() > (opts.accept || 0.35)) continue;
+        if (pts.every((p) => Math.hypot(p.x - x, p.y - y) >= minDist)) {
+          pts.push({ x, y, h });
+          if (pts.length >= count) return pts;
+        }
+      }
+    }
+    return pts;
+  }
+
+  function drawMountainGlyph(ctx, x, y, scale, color) {
+    const s = scale;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = Math.max(0.8, s * 0.12);
+    ctx.lineJoin = "round";
+    // Back peak
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.85, s * 0.35);
+    ctx.lineTo(-s * 0.25, -s * 0.55);
+    ctx.lineTo(s * 0.35, s * 0.35);
+    ctx.closePath();
+    ctx.stroke();
+    // Front peak
+    ctx.globalAlpha = 0.95;
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.45, s * 0.4);
+    ctx.lineTo(0, -s * 0.85);
+    ctx.lineTo(s * 0.55, s * 0.4);
+    ctx.closePath();
+    ctx.stroke();
+    // Tiny snow hatch on peak
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.08, -s * 0.55);
+    ctx.lineTo(0, -s * 0.85);
+    ctx.lineTo(s * 0.12, -s * 0.55);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTreeGlyph(ctx, x, y, scale, color) {
+    const s = scale;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = Math.max(0.7, s * 0.1);
+    ctx.globalAlpha = 0.85;
+    // Trunk
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.35);
+    ctx.lineTo(0, s * 0.05);
+    ctx.stroke();
+    // Canopy triangles
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.35, s * 0.08);
+    ctx.lineTo(0, -s * 0.55);
+    ctx.lineTo(s * 0.35, s * 0.08);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.28, s * 0.22);
+    ctx.lineTo(0, -s * 0.2);
+    ctx.lineTo(s * 0.28, s * 0.22);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTownMark(ctx, x, y, scale, color, kind) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = color;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(0.8, scale * 0.1);
+    ctx.globalAlpha = 0.95;
+    if (kind === "keep") {
+      const s = scale * 0.9;
+      ctx.strokeRect(-s * 0.35, -s * 0.15, s * 0.7, s * 0.55);
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.35, -s * 0.15);
+      ctx.lineTo(0, -s * 0.55);
+      ctx.lineTo(s * 0.35, -s * 0.15);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(1.6, scale * 0.22), 0, Math.PI * 2);
+      ctx.fill();
+      if (kind === "port") {
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.max(2.4, scale * 0.38), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawDecorativeBorder(ctx, width, height, palette, style) {
+    const m = Math.max(10, width * 0.018);
+    const m2 = m + Math.max(4, width * 0.008);
+    ctx.save();
+    ctx.strokeStyle = palette.ink;
+    ctx.globalAlpha = style === "ink" ? 0.9 : 0.75;
+    ctx.lineWidth = Math.max(1.5, width / 320);
+    ctx.strokeRect(m, m, width - 2 * m, height - 2 * m);
+    ctx.globalAlpha = style === "ink" ? 0.55 : 0.4;
+    ctx.lineWidth = Math.max(0.8, width / 480);
+    ctx.strokeRect(m2, m2, width - 2 * m2, height - 2 * m2);
+    // Corner ornaments
+    const c = Math.max(8, width * 0.018);
+    ctx.globalAlpha = 0.7;
+    ctx.lineWidth = Math.max(1, width / 400);
+    const corners = [
+      [m, m],
+      [width - m, m],
+      [m, height - m],
+      [width - m, height - m],
+    ];
+    for (const [cx, cy] of corners) {
+      const sx = cx < width / 2 ? 1 : -1;
+      const sy = cy < height / 2 ? 1 : -1;
+      ctx.beginPath();
+      ctx.moveTo(cx + sx * c, cy);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx, cy + sy * c);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawTitleBanner(ctx, width, height, palette, title) {
+    const fontSize = Math.max(14, width / 42);
+    ctx.save();
+    ctx.font = `700 ${fontSize}px Fraunces, Georgia, serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const metrics = ctx.measureText(title);
+    const padX = Math.max(18, width * 0.02);
+    const padY = Math.max(8, height * 0.012);
+    const boxW = Math.min(width * 0.72, metrics.width + padX * 2);
+    const boxH = fontSize + padY * 2;
+    const bx = (width - boxW) / 2;
+    const by = height * 0.055;
+    // Ribbon / banner
+    ctx.fillStyle = palette.paper;
+    ctx.globalAlpha = 0.94;
+    ctx.beginPath();
+    const notch = boxH * 0.28;
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx + boxW, by);
+    ctx.lineTo(bx + boxW + notch, by + boxH / 2);
+    ctx.lineTo(bx + boxW, by + boxH);
+    ctx.lineTo(bx, by + boxH);
+    ctx.lineTo(bx - notch, by + boxH / 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = palette.brass;
+    ctx.lineWidth = Math.max(1, width / 400);
+    ctx.stroke();
+    ctx.fillStyle = palette.ink;
+    ctx.fillText(title, width / 2, by + boxH / 2 + 1);
+    ctx.restore();
+  }
+
+  function drawCompass(ctx, width, height, palette) {
+    const cx = width - width * 0.09;
+    const cy = height - height * 0.11;
+    const cr = Math.min(width, height) * 0.04;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.globalAlpha = 0.9;
+    ctx.strokeStyle = palette.ink;
+    ctx.fillStyle = palette.paper;
+    ctx.lineWidth = Math.max(1, width / 500);
+    ctx.beginPath();
+    ctx.arc(0, 0, cr, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, cr * 0.72, 0, Math.PI * 2);
+    ctx.stroke();
+    // N pointer
+    ctx.fillStyle = palette.accent;
+    ctx.beginPath();
+    ctx.moveTo(0, -cr * 0.85);
+    ctx.lineTo(cr * 0.16, 0);
+    ctx.lineTo(0, cr * 0.12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = palette.ink;
+    ctx.globalAlpha = 0.75;
+    ctx.beginPath();
+    ctx.moveTo(0, cr * 0.85);
+    ctx.lineTo(-cr * 0.16, 0);
+    ctx.lineTo(0, -cr * 0.12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = palette.ink;
+    ctx.font = `700 ${Math.max(9, width / 95)}px "Libre Baskerville", Georgia, serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.fillText("N", 0, -cr - 3);
+    ctx.restore();
+  }
+
+  function drawScaleBar(ctx, width, height, palette) {
+    const sx = width * 0.07;
+    const sy = height * 0.9;
+    const sw = width * 0.13;
+    ctx.save();
+    ctx.strokeStyle = palette.ink;
+    ctx.fillStyle = palette.label;
+    ctx.globalAlpha = 0.85;
+    ctx.lineWidth = Math.max(1.2, width / 600);
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx + sw, sy);
+    ctx.moveTo(sx, sy - 5);
+    ctx.lineTo(sx, sy + 5);
+    ctx.moveTo(sx + sw / 2, sy - 3);
+    ctx.lineTo(sx + sw / 2, sy + 3);
+    ctx.moveTo(sx + sw, sy - 5);
+    ctx.lineTo(sx + sw, sy + 5);
+    ctx.stroke();
+    // Filled half
+    ctx.globalAlpha = 0.35;
+    ctx.fillRect(sx, sy - 2, sw / 2, 4);
+    ctx.globalAlpha = 0.9;
+    ctx.font = `${Math.max(9, width / 100)}px "Libre Baskerville", Georgia, serif`;
+    ctx.textAlign = "center";
+    ctx.fillText("500 leagues", sx + sw / 2, sy + 16);
+    ctx.restore();
+  }
+
+  function titleFor(mapType, worldName) {
+    const n = worldName.toUpperCase();
+    if (mapType === "continent") return "THE REALM OF " + n;
+    if (mapType === "island") return "THE ISLE OF " + n;
+    if (mapType === "archipelago") return "THE ISLES OF " + n;
+    return "THE WORLD OF " + n;
   }
 
   function generateMap(input, canvas) {
@@ -667,16 +1003,17 @@
       const palette = STYLE_PALETTES[style] || STYLE_PALETTES.parchment;
       const thr = thresholdsForType(mapType);
 
-      const rng = makeRng(seed, mapType + "|" + style + "|" + sizeKey + "|v1");
-      const noiseTable = buildNoiseTable(makeRng(seed, "noise"));
-      const detailTable = buildNoiseTable(makeRng(seed, "detail"));
-
       canvas.width = width;
       canvas.height = height;
       const ctx = canvas.getContext("2d", { alpha: false });
       if (!ctx) {
         return { ok: false, error: "Canvas unsupported", isPlaceholder: true };
       }
+
+      const noiseTable = buildNoiseTable(makeRng(seed, "noise|v3"));
+      const detailTable = buildNoiseTable(makeRng(seed, "detail|v3"));
+      const jaggedTable = buildNoiseTable(makeRng(seed, "jagged|v3"));
+      const grainTable = buildNoiseTable(makeRng(seed, "grain|v3"));
 
       const img = ctx.createImageData(width, height);
       const data = img.data;
@@ -690,18 +1027,20 @@
         for (let x = 0; x < width; x++) {
           const nx = x / width;
           const ny = y / height;
-          const field = landField(nx, ny, landmasses, noiseTable, detailTable, aspect);
+          const field = landField(nx, ny, landmasses, noiseTable, detailTable, jaggedTable, aspect);
           let h;
           if (field >= 0) {
-            // Interior of a placed landmass stays above sea level.
-            h = seaLevel + 0.04 + field * 0.42;
+            // Interior relief: add ridges so mountains form inland
+            const ridge = fbm(nx * 4.2 + 3, ny * 3.8 - 1, noiseTable, 4);
+            h = seaLevel + 0.035 + field * 0.40 + (ridge - 0.48) * 0.14 * clamp(field * 1.2, 0, 1);
           } else {
-            h = seaLevel + field * 0.55;
+            h = seaLevel + field * 0.5;
           }
           heightmap[y * width + x] = h;
         }
       }
 
+      // Raster color fill
       for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
           const i = y * width + x;
@@ -713,22 +1052,25 @@
             color = mixHex(palette.ocean[2], palette.ocean[0], t);
           } else if (h > thr.mountain) {
             const t = clamp((h - thr.mountain) / (1 - thr.mountain), 0, 1);
-            color = mixHex(palette.land[2], palette.mountain, 0.35 + t * 0.65);
+            color = mixHex(palette.land[2], palette.mountain, 0.25 + t * 0.55);
           } else {
             const t = clamp((h - seaLevel) / (thr.mountain - seaLevel), 0, 1);
             color = mixHex(palette.land[0], palette.land[2], t);
           }
-          // light paper grain for parchment
-          if (style === "parchment") {
-            const g = (noiseTable[(x * 13 + y * 7) % noiseTable.length] - 0.5) * 10;
-            const rgb = color.match(/\d+/g).map(Number);
-            color = `rgb(${clamp(rgb[0] + g, 0, 255)|0},${clamp(rgb[1] + g * 0.8, 0, 255)|0},${clamp(rgb[2] + g * 0.5, 0, 255)|0})`;
+
+          // Paper grain / aged stain for parchment (and lightly for others)
+          const g = (grainTable[(x * 17 + y * 11) % grainTable.length] - 0.5) * (style === "parchment" ? 14 : 6);
+          const stain = fbm(x / width * 2.2, y / height * 2.0, grainTable, 2);
+          let rgb = color.match(/\d+/g).map(Number);
+          rgb[0] = clamp(rgb[0] + g - (stain - 0.5) * (style === "parchment" ? 8 : 2), 0, 255) | 0;
+          rgb[1] = clamp(rgb[1] + g * 0.85 - (stain - 0.5) * (style === "parchment" ? 6 : 2), 0, 255) | 0;
+          rgb[2] = clamp(rgb[2] + g * 0.55 - (stain - 0.5) * (style === "parchment" ? 10 : 3), 0, 255) | 0;
+
+          if (style === "ink" && h >= seaLevel && h < seaLevel + 0.018) {
+            const c = hexToRgb(palette.coast);
+            rgb = [c.r, c.g, c.b];
           }
-          if (style === "ink") {
-            // ink wash: posterize land edges
-            if (h >= seaLevel && h < seaLevel + 0.02) color = palette.coast;
-          }
-          const rgb = color.match(/\d+/g).map(Number);
+
           data[idx] = rgb[0];
           data[idx + 1] = rgb[1];
           data[idx + 2] = rgb[2];
@@ -736,7 +1078,8 @@
         }
       }
 
-      // Coast outline pass (darken near sea/land boundary)
+      // Dark ink coastline (1–2 px ring)
+      const coastRgb = hexToRgb(palette.coast);
       for (let y = 1; y < height - 1; y++) {
         for (let x = 1; x < width - 1; x++) {
           const i = y * width + x;
@@ -753,22 +1096,16 @@
           }
           if (nearSea) {
             const idx = i * 4;
-            const c = hexToRgb(palette.coast);
-            data[idx] = Math.round(data[idx] * 0.55 + c.r * 0.45);
-            data[idx + 1] = Math.round(data[idx + 1] * 0.55 + c.g * 0.45);
-            data[idx + 2] = Math.round(data[idx + 2] * 0.55 + c.b * 0.45);
+            data[idx] = Math.round(data[idx] * 0.25 + coastRgb.r * 0.75);
+            data[idx + 1] = Math.round(data[idx + 1] * 0.25 + coastRgb.g * 0.75);
+            data[idx + 2] = Math.round(data[idx + 2] * 0.25 + coastRgb.b * 0.75);
           }
         }
       }
 
       ctx.putImageData(img, 0, 0);
 
-      // Rivers: meandering courses that follow the land from inland toward the coast.
-      // The old version walked the steepest 8-neighbour descent, which on these smooth
-      // landmasses produced near-straight scratches (sometimes parallel) running to the shore.
-      // Here each river follows a smooth seeded flow field (distance-to-coast plus noise),
-      // gets an explicit lateral meander, is smoothed, and is kept only if it is clearly
-      // curved, stays on land and ends at the coast. Anything that fails is dropped.
+      // Rivers
       drawMeanderingRivers(ctx, {
         seed,
         mapType,
@@ -780,137 +1117,169 @@
         color: palette.river,
       });
 
-      // Compass
-      const cx = width - width * 0.1;
-      const cy = height - height * 0.12;
-      const cr = Math.min(width, height) * 0.035;
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.globalAlpha = 0.85;
-      ctx.strokeStyle = palette.brass;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, cr, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(0, 0, cr * 0.78, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = palette.accent;
-      ctx.beginPath();
-      ctx.moveTo(0, -cr * 0.85);
-      ctx.lineTo(cr * 0.18, 0);
-      ctx.lineTo(0, cr * 0.85);
-      ctx.lineTo(-cr * 0.18, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = palette.ink;
-      ctx.globalAlpha = 0.7;
-      ctx.beginPath();
-      ctx.moveTo(-cr * 0.85, 0);
-      ctx.lineTo(0, -cr * 0.18);
-      ctx.lineTo(cr * 0.85, 0);
-      ctx.lineTo(0, cr * 0.18);
-      ctx.closePath();
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = palette.ink;
-      ctx.font = `${Math.max(10, width / 90)}px "Libre Baskerville", Georgia, serif`;
-      ctx.textAlign = "center";
-      ctx.fillText("N", 0, -cr - 6);
-      ctx.restore();
+      const glyphScale = Math.max(7, width / 95);
+      const symbolRng = makeRng(seed, "symbols|v3");
 
-      // Scale bar (bottom-left — keep clear of badges)
-      const sx = width * 0.06;
-      const sy = height * 0.9;
-      const sw = width * 0.125;
-      ctx.strokeStyle = palette.ink;
-      ctx.globalAlpha = 0.8;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.lineTo(sx + sw, sy);
-      ctx.moveTo(sx, sy - 4);
-      ctx.lineTo(sx, sy + 4);
-      ctx.moveTo(sx + sw / 2, sy - 3);
-      ctx.lineTo(sx + sw / 2, sy + 3);
-      ctx.moveTo(sx + sw, sy - 4);
-      ctx.lineTo(sx + sw, sy + 4);
-      ctx.stroke();
-      ctx.fillStyle = palette.label;
-      ctx.font = `${Math.max(9, width / 96)}px "Libre Baskerville", Georgia, serif`;
-      ctx.textAlign = "center";
-      ctx.fillText("100 leagues", sx + sw / 2, sy + 16);
-      ctx.globalAlpha = 1;
+      // Mountain ranges as triangle glyphs
+      const mountainPts = sampleLandPoints(heightmap, width, height, seaLevel, thr.mountain, symbolRng, {
+        count: mapType === "island" ? 10 : mapType === "archipelago" ? 14 : 28,
+        minH: thr.mountain - 0.02,
+        maxH: 1,
+        step: Math.max(6, (width / 70) | 0),
+        minDist: Math.max(14, width / 45),
+        preferPeak: true,
+        accept: 0.55,
+        rejectCoast: true,
+      });
+      for (const p of mountainPts) {
+        drawMountainGlyph(ctx, p.x, p.y, glyphScale * (1.05 + symbolRng() * 0.45), palette.ink);
+        // Cluster a neighbour peak sometimes
+        if (symbolRng() > 0.55) {
+          drawMountainGlyph(
+            ctx,
+            p.x + (symbolRng() - 0.5) * glyphScale * 1.4,
+            p.y + (symbolRng() - 0.3) * glyphScale * 0.8,
+            glyphScale * 0.7,
+            palette.mountain
+          );
+        }
+      }
 
-      // Cartouche
-      const titleRng = makeRng(seed, "title");
-      const worldName = placeName(titleRng, "land");
-      const boxW = Math.min(200, width * 0.22);
-      const boxH = Math.max(44, height * 0.07);
-      const bx = width * 0.05;
-      const by = height * 0.06;
-      ctx.fillStyle = palette.paper;
-      ctx.globalAlpha = 0.92;
-      ctx.fillRect(bx, by, boxW, boxH);
-      ctx.globalAlpha = 1;
-      ctx.strokeStyle = palette.brass;
-      ctx.strokeRect(bx, by, boxW, boxH);
-      ctx.fillStyle = palette.ink;
-      ctx.textAlign = "center";
-      ctx.font = `${Math.max(11, width / 72)}px Fraunces, Georgia, serif`;
-      ctx.fillText(worldName, bx + boxW / 2, by + boxH * 0.42);
-      ctx.font = `${Math.max(8, width / 110)}px "Source Sans 3", sans-serif`;
-      ctx.fillStyle = "#5C5348";
-      const styleLabel = style.charAt(0).toUpperCase() + style.slice(1);
-      ctx.fillText(`Seed ${seed} · ${styleLabel}`, bx + boxW / 2, by + boxH * 0.78);
+      // Forest tree glyphs on midland
+      const forestPts = sampleLandPoints(heightmap, width, height, seaLevel, thr.mountain, symbolRng, {
+        count: mapType === "island" ? 16 : mapType === "archipelago" ? 22 : 40,
+        minH: seaLevel + 0.05,
+        maxH: thr.mountain - 0.04,
+        step: Math.max(5, (width / 80) | 0),
+        minDist: Math.max(10, width / 55),
+        preferPeak: false,
+        accept: 0.4,
+        rejectCoast: true,
+      });
+      for (const p of forestPts) {
+        drawTreeGlyph(ctx, p.x, p.y, glyphScale * 0.7, palette.forest);
+        if (symbolRng() > 0.5) {
+          drawTreeGlyph(
+            ctx,
+            p.x + (symbolRng() - 0.5) * glyphScale,
+            p.y + (symbolRng() - 0.5) * glyphScale * 0.7,
+            glyphScale * 0.55,
+            palette.forest
+          );
+        }
+      }
 
-      // Place labels
+      // Settlements
+      const townPts = sampleLandPoints(heightmap, width, height, seaLevel, thr.mountain, symbolRng, {
+        count: mapType === "island" ? 4 : mapType === "archipelago" ? 6 : 8,
+        minH: seaLevel + 0.03,
+        maxH: thr.mountain - 0.08,
+        step: Math.max(8, (width / 50) | 0),
+        minDist: Math.max(40, width / 14),
+        preferPeak: false,
+        accept: 0.5,
+        rejectCoast: false,
+      });
+      // Prefer near-coast towns: filter/reorder
+      const towns = townPts
+        .map((p) => {
+          let dSea = 99;
+          for (let r = 1; r < 30; r++) {
+            let hit = false;
+            for (let a = 0; a < 12; a++) {
+              const ang = (a / 12) * Math.PI * 2;
+              const xx = (p.x + Math.cos(ang) * r) | 0;
+              const yy = (p.y + Math.sin(ang) * r) | 0;
+              if (xx < 0 || yy < 0 || xx >= width || yy >= height) continue;
+              if (heightmap[yy * width + xx] < seaLevel) {
+                hit = true;
+                break;
+              }
+            }
+            if (hit) {
+              dSea = r;
+              break;
+            }
+          }
+          return { ...p, dSea };
+        })
+        .sort((a, b) => a.dSea - b.dSea)
+        .slice(0, mapType === "island" ? 3 : 6);
+
+      const townLabels = [];
+      for (let i = 0; i < towns.length; i++) {
+        const p = towns[i];
+        const kind = i === 0 ? "keep" : p.dSea < 12 ? "port" : "dot";
+        drawTownMark(ctx, p.x, p.y, glyphScale * 0.85, palette.town, kind);
+        townLabels.push({ x: p.x, y: p.y, kind, name: placeName(symbolRng, "town") });
+      }
+
+      // Furniture
+      drawDecorativeBorder(ctx, width, height, palette, style);
+      drawCompass(ctx, width, height, palette);
+      drawScaleBar(ctx, width, height, palette);
+
+      const titleRng = makeRng(seed, "title|v3");
+      const worldName = placeName(titleRng, "realm");
+      drawTitleBanner(ctx, width, height, palette, titleFor(mapType, worldName));
+
+      // Place / sea labels
       if (labels) {
-        const labelRng = makeRng(seed, "labels");
+        const labelRng = makeRng(seed, "labels|v3");
         const candidates = [];
-        for (let attempt = 0; attempt < 80; attempt++) {
-          const x = (labelRng() * 0.8 + 0.1) * width;
-          const y = (labelRng() * 0.7 + 0.15) * height;
+        for (let attempt = 0; attempt < 100; attempt++) {
+          const x = (labelRng() * 0.78 + 0.11) * width;
+          const y = (labelRng() * 0.68 + 0.18) * height;
           const ix = x | 0;
           const iy = y | 0;
           const h = heightmap[iy * width + ix];
-          if (h > seaLevel + 0.04) {
-            candidates.push({ x, y, h, kind: h > thr.mountain ? "peak" : "land" });
-          } else if (h < seaLevel - 0.05 && labelRng() > 0.7) {
+          if (h > seaLevel + 0.05 && h < thr.mountain - 0.02) {
+            candidates.push({ x, y, h, kind: "land" });
+          } else if (h < seaLevel - 0.04 && labelRng() > 0.55) {
             candidates.push({ x, y, h, kind: "sea" });
           }
         }
-        // pick spaced labels
         const chosen = [];
-        const minDist = Math.min(width, height) * 0.14;
+        const minDist = Math.min(width, height) * 0.16;
+        const maxLabels = mapType === "island" ? 4 : 8;
         for (const c of candidates) {
-          if (chosen.length >= (mapType === "island" ? 5 : 9)) break;
+          if (chosen.length >= maxLabels) break;
           if (chosen.every((o) => Math.hypot(o.x - c.x, o.y - c.y) > minDist)) {
+            // Keep clear of title banner and compass
+            if (c.y < height * 0.14) continue;
+            if (c.x > width * 0.82 && c.y > height * 0.78) continue;
             chosen.push(c);
           }
         }
+
         ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
         for (const c of chosen) {
           const name =
             c.kind === "sea"
               ? placeName(labelRng, "sea")
-              : mapType === "archipelago" && labelRng() > 0.6
+              : mapType === "archipelago" && labelRng() > 0.55
                 ? placeName(labelRng, "isle")
                 : placeName(labelRng, "land");
-          ctx.fillStyle = c.kind === "sea" ? palette.ocean[2] : palette.label;
-          const size = c.kind === "land" && c.h > thr.mountain - 0.05 ? Math.max(12, width / 64) : Math.max(10, width / 85);
+          const size =
+            c.kind === "sea"
+              ? Math.max(11, width / 70)
+              : Math.max(11, width / 78);
           ctx.font = `italic ${size}px "Libre Baskerville", Georgia, serif`;
-          ctx.globalAlpha = 0.92;
+          ctx.fillStyle = c.kind === "sea" ? mixHex(palette.label, palette.ocean[2], 0.35) : palette.label;
+          ctx.globalAlpha = 0.9;
           ctx.fillText(name, c.x, c.y);
           ctx.globalAlpha = 1;
         }
-      }
 
-      // Ink style: subtle border frame
-      if (style === "ink") {
-        ctx.strokeStyle = palette.ink;
-        ctx.lineWidth = Math.max(2, width / 240);
-        ctx.strokeRect(6, 6, width - 12, height - 12);
+        // Town name labels
+        ctx.font = `${Math.max(9, width / 100)}px "Libre Baskerville", Georgia, serif`;
+        ctx.fillStyle = palette.label;
+        for (const t of townLabels) {
+          ctx.globalAlpha = 0.92;
+          ctx.fillText(t.name, t.x + 6, t.y - 4);
+          ctx.globalAlpha = 1;
+        }
       }
 
       return {
