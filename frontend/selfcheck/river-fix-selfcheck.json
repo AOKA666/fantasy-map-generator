@@ -1,0 +1,276 @@
+{
+  "cases": [
+    {
+      "seed": "ORRIS4821",
+      "mapType": "world",
+      "style": "parchment",
+      "size": "standard",
+      "w": 960,
+      "h": 640,
+      "landPct": 15.92,
+      "hash": "e7a92ee",
+      "sameTwice": true,
+      "file": "frontend/selfcheck/river-fix-world-ORRIS4821.png"
+    },
+    {
+      "seed": "ORRIS4821",
+      "mapType": "continent",
+      "style": "parchment",
+      "size": "standard",
+      "w": 960,
+      "h": 640,
+      "landPct": 26.61,
+      "hash": "1b9e539a",
+      "sameTwice": true,
+      "file": "frontend/selfcheck/river-fix-continent-ORRIS4821.png"
+    },
+    {
+      "seed": "G9HFFREJ",
+      "mapType": "island",
+      "style": "parchment",
+      "size": "standard",
+      "w": 960,
+      "h": 640,
+      "landPct": 12.19,
+      "hash": "1813741f",
+      "sameTwice": true,
+      "file": "frontend/selfcheck/river-fix-island-G9HFFREJ.png"
+    },
+    {
+      "seed": "ORRIS4821",
+      "mapType": "archipelago",
+      "style": "parchment",
+      "size": "standard",
+      "w": 960,
+      "h": 640,
+      "landPct": 6.72,
+      "hash": "5d192050",
+      "sameTwice": true,
+      "file": "frontend/selfcheck/river-fix-archipelago-ORRIS4821.png"
+    },
+    {
+      "seed": "WORLD0001",
+      "mapType": "archipelago",
+      "style": "parchment",
+      "size": "standard",
+      "w": 960,
+      "h": 640,
+      "landPct": 6.67,
+      "hash": "9e49787f",
+      "sameTwice": true,
+      "file": "frontend/selfcheck/river-fix-archipelago-WORLD0001.png"
+    },
+    {
+      "seed": "ORRIS4821",
+      "mapType": "world",
+      "style": "ink",
+      "size": "standard",
+      "w": 960,
+      "h": 640,
+      "landPct": 89.97,
+      "hash": "4753d753",
+      "sameTwice": true,
+      "file": "frontend/selfcheck/river-fix-world-ORRIS4821-ink.png"
+    },
+    {
+      "seed": "ORRIS4821",
+      "mapType": "continent",
+      "style": "atlas",
+      "size": "standard",
+      "w": 960,
+      "h": 640,
+      "landPct": 25.99,
+      "hash": "19dc4a3f",
+      "sameTwice": true,
+      "file": "frontend/selfcheck/river-fix-continent-ORRIS4821-atlas.png"
+    },
+    {
+      "seed": "WORLD0001",
+      "mapType": "world",
+      "style": "parchment",
+      "size": "large",
+      "w": 1440,
+      "h": 960,
+      "landPct": 17.39,
+      "hash": "fa9fbd88",
+      "sameTwice": true,
+      "file": "frontend/selfcheck/river-fix-world-WORLD0001-large.png"
+    }
+  ],
+  "determinism": [
+    {
+      "mapType": "world",
+      "ORRIS4821": "e7a92ee",
+      "G9HFFREJ": "2661d51",
+      "WORLD0001": "32a06616",
+      "allDifferent": true
+    },
+    {
+      "mapType": "continent",
+      "ORRIS4821": "1b9e539a",
+      "G9HFFREJ": "d6504e76",
+      "WORLD0001": "9b24e251",
+      "allDifferent": true
+    },
+    {
+      "mapType": "island",
+      "ORRIS4821": "e0d8715d",
+      "G9HFFREJ": "1813741f",
+      "WORLD0001": "c37aaed2",
+      "allDifferent": true
+    },
+    {
+      "mapType": "archipelago",
+      "ORRIS4821": "5d192050",
+      "G9HFFREJ": "70c5051e",
+      "WORLD0001": "9e49787f",
+      "allDifferent": true
+    }
+  ],
+  "downloads": [
+    {
+      "seed": "ORRIS4821",
+      "mapType": "world",
+      "file": "fantasy-map-ORRIS4821.png",
+      "downloadEqualsCanvas": true,
+      "status": "Your PNG has been downloaded."
+    },
+    {
+      "seed": "ORRIS4821",
+      "mapType": "continent",
+      "file": null,
+      "downloadEqualsCanvas": null,
+      "status": "Your PNG has been downloaded."
+    },
+    {
+      "seed": "G9HFFREJ",
+      "mapType": "island",
+      "file": "fantasy-map-G9HFFREJ.png",
+      "downloadEqualsCanvas": true,
+      "status": "Your PNG has been downloaded."
+    }
+  ],
+  "consoleErrors": [],
+  "land": [
+    {
+      "mapType": "world",
+      "seed": "ORRIS4821",
+      "landPct": 15.92
+    },
+    {
+      "mapType": "world",
+      "seed": "G9HFFREJ",
+      "landPct": 15.28
+    },
+    {
+      "mapType": "world",
+      "seed": "AAAA1111",
+      "landPct": 15.14
+    },
+    {
+      "mapType": "world",
+      "seed": "WORLD0001",
+      "landPct": 17.5
+    },
+    {
+      "mapType": "world",
+      "seed": "DAEQNUQ9V",
+      "landPct": 20.97
+    },
+    {
+      "mapType": "world",
+      "seed": "SEED0007",
+      "landPct": 14.95
+    },
+    {
+      "mapType": "continent",
+      "seed": "ORRIS4821",
+      "landPct": 26.61
+    },
+    {
+      "mapType": "continent",
+      "seed": "G9HFFREJ",
+      "landPct": 25.4
+    },
+    {
+      "mapType": "continent",
+      "seed": "AAAA1111",
+      "landPct": 24.1
+    },
+    {
+      "mapType": "continent",
+      "seed": "WORLD0001",
+      "landPct": 27.84
+    },
+    {
+      "mapType": "continent",
+      "seed": "DAEQNUQ9V",
+      "landPct": 27.81
+    },
+    {
+      "mapType": "continent",
+      "seed": "SEED0007",
+      "landPct": 19.36
+    },
+    {
+      "mapType": "island",
+      "seed": "ORRIS4821",
+      "landPct": 11.64
+    },
+    {
+      "mapType": "island",
+      "seed": "G9HFFREJ",
+      "landPct": 12.19
+    },
+    {
+      "mapType": "island",
+      "seed": "AAAA1111",
+      "landPct": 10.05
+    },
+    {
+      "mapType": "island",
+      "seed": "WORLD0001",
+      "landPct": 10.66
+    },
+    {
+      "mapType": "island",
+      "seed": "DAEQNUQ9V",
+      "landPct": 14.52
+    },
+    {
+      "mapType": "island",
+      "seed": "SEED0007",
+      "landPct": 9.41
+    },
+    {
+      "mapType": "archipelago",
+      "seed": "ORRIS4821",
+      "landPct": 6.72
+    },
+    {
+      "mapType": "archipelago",
+      "seed": "G9HFFREJ",
+      "landPct": 7.62
+    },
+    {
+      "mapType": "archipelago",
+      "seed": "AAAA1111",
+      "landPct": 6.96
+    },
+    {
+      "mapType": "archipelago",
+      "seed": "WORLD0001",
+      "landPct": 6.67
+    },
+    {
+      "mapType": "archipelago",
+      "seed": "DAEQNUQ9V",
+      "landPct": 11.58
+    },
+    {
+      "mapType": "archipelago",
+      "seed": "SEED0007",
+      "landPct": 5.53
+    }
+  ]
+}

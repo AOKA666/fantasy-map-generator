@@ -317,6 +317,343 @@
     return best;
   }
 
+  function drawMeanderingRivers(ctx, opts) {
+    const { seed, mapType, style, width, height, heightmap, seaLevel, color } = opts;
+    const rng = makeRng(seed, "rivers|meander|v2");
+    const flowTable = buildNoiseTable(makeRng(seed, "rivers|flow|v2"));
+    const n = width * height;
+    const scale = width / 960;
+    const isLand = (x, y) => {
+      const xi = Math.round(x);
+      const yi = Math.round(y);
+      if (xi < 0 || yi < 0 || xi >= width || yi >= height) return false;
+      return heightmap[yi * width + xi] >= seaLevel;
+    };
+
+    // Distance (in pixels) from each land pixel to the nearest sea pixel. Sea is 0.
+    const dist = new Float32Array(n);
+    const INF = 1e9;
+    for (let i = 0; i < n; i++) dist[i] = heightmap[i] < seaLevel ? 0 : INF;
+    const D1 = 1;
+    const D2 = Math.SQRT2;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = y * width + x;
+        if (dist[i] === 0) continue;
+        let d = dist[i];
+        if (x > 0) d = Math.min(d, dist[i - 1] + D1);
+        if (y > 0) {
+          d = Math.min(d, dist[i - width] + D1);
+          if (x > 0) d = Math.min(d, dist[i - width - 1] + D2);
+          if (x < width - 1) d = Math.min(d, dist[i - width + 1] + D2);
+        }
+        dist[i] = d;
+      }
+    }
+    for (let y = height - 1; y >= 0; y--) {
+      for (let x = width - 1; x >= 0; x--) {
+        const i = y * width + x;
+        if (dist[i] === 0) continue;
+        let d = dist[i];
+        if (x < width - 1) d = Math.min(d, dist[i + 1] + D1);
+        if (y < height - 1) {
+          d = Math.min(d, dist[i + width] + D1);
+          if (x < width - 1) d = Math.min(d, dist[i + width + 1] + D2);
+          if (x > 0) d = Math.min(d, dist[i + width - 1] + D2);
+        }
+        dist[i] = d;
+      }
+    }
+    const distAt = (x, y) => {
+      const xi = clamp(Math.round(x), 0, width - 1);
+      const yi = clamp(Math.round(y), 0, height - 1);
+      return dist[yi * width + xi];
+    };
+
+    // Flow potential: distance to coast, warped by smooth noise so descent paths bend.
+    const noiseAmp = 9 * scale;
+    const potential = (x, y) => {
+      const nx = x / width;
+      const ny = y / height;
+      const w = fbm(nx * 5.5 + 11.3, ny * 5.5 + 4.7, flowTable, 3) - 0.5;
+      return distAt(x, y) + w * noiseAmp * 2;
+    };
+    const gradient = (x, y) => {
+      const e = 2 * scale;
+      return {
+        gx: (potential(x + e, y) - potential(x - e, y)) / (2 * e),
+        gy: (potential(x, y + e) - potential(x, y - e)) / (2 * e),
+      };
+    };
+
+    const minSourceDist = (mapType === "archipelago" ? 14 : mapType === "island" ? 26 : 30) * scale;
+    const minLen = (mapType === "archipelago" ? 22 : 40) * scale;
+    const target = mapType === "archipelago" ? 7 : mapType === "island" ? 4 : mapType === "continent" ? 7 : 9;
+    const spacing = (mapType === "archipelago" ? 26 : 46) * scale;
+
+    // Candidate sources: inland land pixels, visited in a seeded random order.
+    const candidates = [];
+    for (let k = 0; k < 3000; k++) {
+      const x = 2 + ((rng() * (width - 4)) | 0);
+      const y = 2 + ((rng() * (height - 4)) | 0);
+      const i = y * width + x;
+      if (heightmap[i] >= seaLevel && dist[i] >= minSourceDist) candidates.push({ x, y });
+    }
+
+    const accepted = [];
+    const sources = [];
+
+    function trace(sx, sy) {
+      const pts = [{ x: sx + 0.5, y: sy + 0.5 }];
+      let x = sx + 0.5;
+      let y = sy + 0.5;
+      let hx = 0;
+      let hy = 0;
+      const stepLen = 1.5 * scale;
+      const maxSteps = Math.ceil((width + height) / stepLen);
+      let reached = false;
+      for (let step = 0; step < maxSteps; step++) {
+        if (distAt(x, y) <= 1.6) {
+          reached = true;
+          break;
+        }
+        const g = gradient(x, y);
+        let dx = -g.gx;
+        let dy = -g.gy;
+        let m = Math.hypot(dx, dy);
+        if (m < 1e-6) {
+          // Flat spot in the warped field: fall back to the plain coast-distance gradient.
+          const e = 2 * scale;
+          dx = -(distAt(x + e, y) - distAt(x - e, y));
+          dy = -(distAt(x, y + e) - distAt(x, y - e));
+          m = Math.hypot(dx, dy);
+          if (m < 1e-6) break;
+        }
+        dx /= m;
+        dy /= m;
+        // Heading inertia keeps the course smooth instead of jittering between cells.
+        hx = hx * 0.55 + dx * 0.45;
+        hy = hy * 0.55 + dy * 0.45;
+        const hm = Math.hypot(hx, hy) || 1;
+        hx /= hm;
+        hy /= hm;
+        let nx2 = x + hx * stepLen;
+        let ny2 = y + hy * stepLen;
+        if (!isLand(nx2, ny2)) {
+          // Try the un-smoothed downhill direction, then stop at the shore.
+          nx2 = x + dx * stepLen;
+          ny2 = y + dy * stepLen;
+          if (!isLand(nx2, ny2)) {
+            reached = true;
+            break;
+          }
+          hx = dx;
+          hy = dy;
+        }
+        // Do not let a course wander back uphill in coast distance for long.
+        x = nx2;
+        y = ny2;
+        pts.push({ x, y });
+      }
+      return { pts, reached };
+    }
+
+    function resample(pts, gap) {
+      if (pts.length < 2) return pts.slice();
+      const out = [pts[0]];
+      let carry = 0;
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1];
+        const b = pts[i];
+        const seg = Math.hypot(b.x - a.x, b.y - a.y);
+        let t = gap - carry;
+        while (t <= seg) {
+          const f = t / seg;
+          out.push({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f });
+          t += gap;
+        }
+        carry = seg - (t - gap);
+      }
+      const last = pts[pts.length - 1];
+      const tail = out[out.length - 1];
+      if (Math.hypot(last.x - tail.x, last.y - tail.y) > gap * 0.3) out.push(last);
+      return out;
+    }
+
+    function pathLength(pts) {
+      let len = 0;
+      for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+      return len;
+    }
+
+    function meander(pts) {
+      const len = pathLength(pts);
+      if (pts.length < 4 || len < minLen) return null;
+      const amp = clamp(len * 0.11, 5 * scale, 20 * scale);
+      const waves = 1.5 + rng() * 1.3;
+      const phase = rng() * Math.PI * 2;
+      const waves2 = waves * 2.3 + 0.4;
+      const phase2 = rng() * Math.PI * 2;
+      const side = rng() < 0.5 ? -1 : 1;
+      const cum = [0];
+      for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+      for (let shrink = 0; shrink < 5; shrink++) {
+        const a = amp * Math.pow(0.65, shrink) * side;
+        const out = [];
+        let ok = true;
+        for (let i = 0; i < pts.length; i++) {
+          const t = cum[i] / len;
+          const prev = pts[Math.max(0, i - 1)];
+          const next = pts[Math.min(pts.length - 1, i + 1)];
+          let tx = next.x - prev.x;
+          let ty = next.y - prev.y;
+          const tm = Math.hypot(tx, ty) || 1;
+          tx /= tm;
+          ty /= tm;
+          const env = Math.sin(Math.PI * t);
+          const off = a * env * (Math.sin(2 * Math.PI * waves * t + phase) + 0.35 * Math.sin(2 * Math.PI * waves2 * t + phase2));
+          const px = pts[i].x - ty * off;
+          const py = pts[i].y + tx * off;
+          if (!isLand(px, py)) {
+            ok = false;
+            break;
+          }
+          out.push({ x: px, y: py });
+        }
+        if (ok) return out;
+      }
+      return null;
+    }
+
+    function chaikin(pts, iterations) {
+      let cur = pts;
+      for (let it = 0; it < iterations; it++) {
+        if (cur.length < 3) break;
+        const out = [cur[0]];
+        for (let i = 0; i < cur.length - 1; i++) {
+          const a = cur[i];
+          const b = cur[i + 1];
+          out.push({ x: a.x * 0.75 + b.x * 0.25, y: a.y * 0.75 + b.y * 0.25 });
+          out.push({ x: a.x * 0.25 + b.x * 0.75, y: a.y * 0.25 + b.y * 0.75 });
+        }
+        out.push(cur[cur.length - 1]);
+        cur = out;
+      }
+      return cur;
+    }
+
+    function segmentOnLand(a, b) {
+      const d = Math.hypot(b.x - a.x, b.y - a.y);
+      const steps = Math.max(1, Math.ceil(d / (0.75 * scale)));
+      for (let s = 0; s <= steps; s++) {
+        const f = s / steps;
+        if (!isLand(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f)) return false;
+      }
+      return true;
+    }
+
+    // Keep only the prefix that stays entirely on land.
+    function clipToLand(pts) {
+      const out = [pts[0]];
+      for (let i = 1; i < pts.length; i++) {
+        if (!segmentOnLand(pts[i - 1], pts[i])) break;
+        out.push(pts[i]);
+      }
+      return out;
+    }
+
+    function curvatureStats(pts) {
+      const len = pathLength(pts);
+      const a = pts[0];
+      const b = pts[pts.length - 1];
+      const chord = Math.hypot(b.x - a.x, b.y - a.y) || 1e-6;
+      let maxDev = 0;
+      let turns = 0;
+      let prevSign = 0;
+      for (let i = 1; i < pts.length - 1; i++) {
+        const p = pts[i];
+        const dev = Math.abs((b.x - a.x) * (a.y - p.y) - (a.x - p.x) * (b.y - a.y)) / chord;
+        if (dev > maxDev) maxDev = dev;
+        const ux = pts[i].x - pts[i - 1].x;
+        const uy = pts[i].y - pts[i - 1].y;
+        const vx = pts[i + 1].x - pts[i].x;
+        const vy = pts[i + 1].y - pts[i].y;
+        const cross = ux * vy - uy * vx;
+        const sign = cross > 1e-4 ? 1 : cross < -1e-4 ? -1 : 0;
+        if (sign !== 0) {
+          if (prevSign !== 0 && sign !== prevSign) turns++;
+          prevSign = sign;
+        }
+      }
+      // Longest run that stays within a narrow band of its own chord: catches straight scratches.
+      return { len, chord, sinuosity: len / chord, maxDev, turns };
+    }
+
+    function tooCloseToExisting(pts) {
+      const near = 9 * scale;
+      let close = 0;
+      for (const p of pts) {
+        let hit = false;
+        for (const river of accepted) {
+          for (const q of river) {
+            if (Math.abs(q.x - p.x) < near && Math.abs(q.y - p.y) < near && Math.hypot(q.x - p.x, q.y - p.y) < near) {
+              hit = true;
+              break;
+            }
+          }
+          if (hit) break;
+        }
+        if (hit) close++;
+      }
+      return close / pts.length > 0.3;
+    }
+
+    for (const c of candidates) {
+      if (accepted.length >= target) break;
+      if (sources.some((q) => Math.hypot(q.x - c.x, q.y - c.y) < spacing)) continue;
+      const traced = trace(c.x, c.y);
+      if (!traced.reached || traced.pts.length < 4) continue;
+      let pts = resample(traced.pts, 4 * scale);
+      pts = meander(pts);
+      if (!pts) continue;
+      pts = chaikin(pts, 3);
+      pts = clipToLand(pts);
+      if (pts.length < 4) continue;
+      const end = pts[pts.length - 1];
+      // Must finish at the coast (within a couple of pixels of the sea), never inland-only.
+      if (distAt(end.x, end.y) > 3.2 * scale) continue;
+      const st = curvatureStats(pts);
+      if (st.len < minLen) continue;
+      if (st.sinuosity < 1.12) continue;
+      if (st.maxDev < 5 * scale) continue;
+      if (tooCloseToExisting(pts)) continue;
+      accepted.push(pts);
+      sources.push(c);
+    }
+
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = style === "ink" ? 0.6 : 0.78;
+    for (const pts of accepted) {
+      // Slightly wider toward the mouth.
+      const chunks = 6;
+      const per = Math.max(1, Math.ceil((pts.length - 1) / chunks));
+      for (let c = 0; c < pts.length - 1; c += per) {
+        const frac = c / Math.max(1, pts.length - 1);
+        ctx.lineWidth = Math.max(0.9, (0.9 + frac * 0.9) * scale * 1.15);
+        ctx.beginPath();
+        ctx.moveTo(pts[c].x, pts[c].y);
+        const endIdx = Math.min(pts.length - 1, c + per);
+        for (let i = c + 1; i <= endIdx; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+    return accepted.length;
+  }
+
   function generateMap(input, canvas) {
     try {
       const seed = String(input.seed);
@@ -426,57 +763,22 @@
 
       ctx.putImageData(img, 0, 0);
 
-      // Rivers (simple downhill traces from mountain seeds)
-      const riverRng = makeRng(seed, "rivers");
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      const riverCount = mapType === "island" ? 4 : mapType === "archipelago" ? 6 : 10;
-      for (let r = 0; r < riverCount; r++) {
-        let x = (riverRng() * width) | 0;
-        let y = (riverRng() * height) | 0;
-        // find a high land start
-        for (let tries = 0; tries < 40; tries++) {
-          x = (riverRng() * width) | 0;
-          y = (riverRng() * height) | 0;
-          if (heightmap[y * width + x] > thr.mountain - 0.05) break;
-        }
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        let drawn = false;
-        for (let step = 0; step < 180; step++) {
-          const i = y * width + x;
-          if (heightmap[i] < seaLevel) break;
-          let bestX = x;
-          let bestY = y;
-          let bestH = heightmap[i];
-          for (let oy = -1; oy <= 1; oy++) {
-            for (let ox = -1; ox <= 1; ox++) {
-              if (!ox && !oy) continue;
-              const nx = x + ox;
-              const ny = y + oy;
-              if (nx < 1 || ny < 1 || nx >= width - 1 || ny >= height - 1) continue;
-              const hh = heightmap[ny * width + nx];
-              if (hh < bestH) {
-                bestH = hh;
-                bestX = nx;
-                bestY = ny;
-              }
-            }
-          }
-          if (bestX === x && bestY === y) break;
-          x = bestX;
-          y = bestY;
-          ctx.lineTo(x, y);
-          drawn = true;
-        }
-        if (drawn) {
-          ctx.strokeStyle = palette.river;
-          ctx.globalAlpha = style === "ink" ? 0.55 : 0.7;
-          ctx.lineWidth = Math.max(1, width / 600);
-          ctx.stroke();
-          ctx.globalAlpha = 1;
-        }
-      }
+      // Rivers: meandering courses that follow the land from inland toward the coast.
+      // The old version walked the steepest 8-neighbour descent, which on these smooth
+      // landmasses produced near-straight scratches (sometimes parallel) running to the shore.
+      // Here each river follows a smooth seeded flow field (distance-to-coast plus noise),
+      // gets an explicit lateral meander, is smoothed, and is kept only if it is clearly
+      // curved, stays on land and ends at the coast. Anything that fails is dropped.
+      drawMeanderingRivers(ctx, {
+        seed,
+        mapType,
+        style,
+        width,
+        height,
+        heightmap,
+        seaLevel,
+        color: palette.river,
+      });
 
       // Compass
       const cx = width - width * 0.1;
