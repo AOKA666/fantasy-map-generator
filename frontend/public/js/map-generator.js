@@ -1642,6 +1642,107 @@
           return null;
         }
 
+
+        // Sea-side town names: judge whether a label runs along its own island,
+        // and if it floats off a corner, snap it to the coast beside the marker.
+        function islandFromMarker(mx, my) {
+          const sx = Math.round(mx);
+          const sy = Math.round(my);
+          const seen = new Uint8Array(width * height);
+          const stack = [];
+          const startOk = sx >= 0 && sy >= 0 && sx < width && sy < height && heightmap[sy * width + sx] >= seaLevel;
+          if (!startOk) return seen;
+          stack.push(sx, sy);
+          seen[sy * width + sx] = 1;
+          while (stack.length) {
+            const y = stack.pop();
+            const x = stack.pop();
+            const nbr = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+            for (const [dx, dy] of nbr) {
+              const nx = x + dx;
+              const ny = y + dy;
+              if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+              const idx = ny * width + nx;
+              if (seen[idx] || heightmap[idx] < seaLevel) continue;
+              seen[idx] = 1;
+              stack.push(nx, ny);
+            }
+          }
+          return seen;
+        }
+        function rayHitsIsland(island, x, y, dx, dy, limit) {
+          for (let k = 0; k < limit; k++) {
+            const xx = Math.round(x + dx * k);
+            const yy = Math.round(y + dy * k);
+            if (xx < 0 || yy < 0 || xx >= width || yy >= height) return null;
+            if (island[yy * width + xx]) return k;
+          }
+          return null;
+        }
+        function coastHug(island, box) {
+          const dirs = [
+            [0, 1, 13],
+            [0, -1, 13],
+            [1, 0, 9],
+            [-1, 0, 9],
+          ];
+          let best = { frac: 0, med: 999 };
+          for (const [dx, dy, n] of dirs) {
+            const gaps = [];
+            if (dy !== 0) {
+              const edge = dy > 0 ? box.y + box.h : box.y;
+              for (let i = 0; i < n; i++) gaps.push(rayHitsIsland(island, box.x + (box.w * i) / (n - 1), edge, dx, dy, 80));
+            } else {
+              const edge = dx > 0 ? box.x + box.w : box.x;
+              for (let i = 0; i < n; i++) gaps.push(rayHitsIsland(island, edge, box.y + (box.h * i) / (n - 1), dx, dy, 80));
+            }
+            const hit = gaps.filter((g) => g !== null).sort((a, b) => a - b);
+            const frac = hit.length / gaps.length;
+            const med = hit.length ? hit[Math.floor(hit.length / 2)] : 999;
+            if (frac > best.frac || (frac === best.frac && med < best.med)) best = { frac, med };
+          }
+          return best;
+        }
+        function hugsCoast(hug) {
+          return hug.frac >= 0.4 && hug.med <= 20;
+        }
+        function coastalSeaLabel(t, seaPlaced, occupiedNow, metrics) {
+          const island = islandFromMarker(t.x, t.y);
+          const currentHug = coastHug(island, seaPlaced);
+          if (hugsCoast(currentHug)) return null;
+          const bw = seaPlaced.w;
+          const bh = seaPlaced.h;
+          const maxDist = townSize * 6.0;
+          const step = 2;
+          let best = null;
+          for (let by = t.y - maxDist - bh - 30; by <= t.y + maxDist + 30; by += step) {
+            for (let bx = t.x - maxDist - bw - 30; bx <= t.x + maxDist + 30; bx += step) {
+              const box = { x: bx, y: by, w: bw, h: bh };
+              if (box.x < margin || box.y < margin || box.x + box.w > width - margin || box.y + box.h > height - margin) continue;
+              if (occupiedNow.some((o) => rectsOverlap(box, o, 4))) continue;
+              if (!boxInSea(box, 2)) continue;
+              const dx = Math.max(box.x - t.x, 0, t.x - (box.x + box.w));
+              const dy = Math.max(box.y - t.y, 0, t.y - (box.y + box.h));
+              const dist = Math.hypot(dx, dy);
+              if (dist > maxDist) continue;
+              const hug = coastHug(island, box);
+              if (!hugsCoast(hug) || hug.med > 12) continue;
+              const better =
+                !best ||
+                hug.frac > best.hug.frac + 0.001 ||
+                (Math.abs(hug.frac - best.hug.frac) <= 0.001 && hug.med < best.hug.med - 0.001) ||
+                (Math.abs(hug.frac - best.hug.frac) <= 0.001 && Math.abs(hug.med - best.hug.med) <= 0.001 && dist < best.dist);
+              if (better) best = { box, hug, dist };
+            }
+          }
+          if (!best) return null;
+          return {
+            ...best.box,
+            baseline: best.box.y + metrics.ascent + 2,
+            textX: best.box.x + metrics.inkLeft + 2,
+          };
+        }
+
         const townSize = Math.max(10, width / 96);
         const townFont = townSize + 'px "Libre Baskerville", Georgia, serif';
         ctx.fillStyle = palette.label;
@@ -1742,9 +1843,17 @@
               debugLabels.push({ ...best.box, text: t.name });
               placed = { ...best.box, baseline: best.box.y + gAscent + 2, textX: best.box.x + gInkLeft + 2 };
             } else {
-              occupied.push(seaPlaced);
-              debugLabels.push({ x: seaPlaced.x, y: seaPlaced.y, w: seaPlaced.w, h: seaPlaced.h, text: t.name });
-              placed = seaPlaced;
+              // No land on this island can hold the whole name. Keep the sea label
+              // only when it already sits against this island's coast; otherwise
+              // move it to a sea spot immediately beside that coast and the marker.
+              const coastPlaced = coastalSeaLabel(t, seaPlaced, occupied, {
+                inkLeft: gInkLeft,
+                ascent: gAscent,
+              });
+              const chosen = coastPlaced || seaPlaced;
+              occupied.push(chosen);
+              debugLabels.push({ x: chosen.x, y: chosen.y, w: chosen.w, h: chosen.h, text: t.name });
+              placed = chosen;
             }
           }
           labelTerrainMode = "any";
