@@ -121,14 +121,35 @@
     };
   }
 
+  const GENERATE_ERROR =
+    "Sorry, the map could not be generated in this browser. Please try again or use a different browser.";
+
+  function generatorMissing() {
+    return typeof FMG === "undefined" || !FMG;
+  }
+
+  /** Corner badge must not claim a generated map when generation failed. */
+  function setBadge(generated) {
+    const badge = document.querySelector(".map-panel__badge");
+    if (badge) badge.textContent = generated ? "Generated fantasy world map" : "Map not generated";
+    if (els.canvas) {
+      els.canvas.setAttribute("aria-label", generated ? "Generated fantasy world map" : "Map not generated");
+    }
+  }
+
+  function showGeneratorUnavailable() {
+    lastResult = { ok: false, isPlaceholder: true };
+    setOverlay("error", GENERATE_ERROR);
+    setBadge(false);
+  }
+
   function syncSeedDisplay(seed) {
     if (els.seedDisplay) els.seedDisplay.textContent = "Seed: " + seed;
   }
 
   function runGenerate(opts) {
-    if (!els.canvas || typeof FMG === "undefined") {
-      lastResult = { ok: false, isPlaceholder: true };
-      setOverlay("error", "Sorry, the map could not be generated in this browser. Please try again or use a different browser.");
+    if (!els.canvas || generatorMissing()) {
+      showGeneratorUnavailable();
       return;
     }
     if (generating) return;
@@ -145,19 +166,16 @@
         const result = FMG.generateMap(input, els.canvas);
         lastResult = result;
         if (!result.ok || result.isPlaceholder) {
-          setOverlay(
-            "error",
-            "Sorry, the map could not be generated in this browser. Please try again or use a different browser."
-          );
+          setOverlay("error", GENERATE_ERROR);
+          setBadge(false);
         } else {
           setOverlay(null);
+          setBadge(true);
         }
       } catch (e) {
         lastResult = { ok: false, isPlaceholder: true };
-        setOverlay(
-          "error",
-          "Sorry, the map could not be generated in this browser. Please try again or use a different browser."
-        );
+        setOverlay("error", GENERATE_ERROR);
+        setBadge(false);
       } finally {
         generating = false;
       }
@@ -198,12 +216,20 @@
   }
 
   function newMap() {
+    if (generatorMissing()) {
+      showGeneratorUnavailable();
+      return;
+    }
     const seed = FMG.randomSeed();
     els.seed.value = seed;
     runGenerate();
   }
 
   function randomSeed() {
+    if (generatorMissing()) {
+      showGeneratorUnavailable();
+      return;
+    }
     els.seed.value = FMG.randomSeed();
     runGenerate();
   }
@@ -244,6 +270,11 @@
 
   function boot() {
     bind();
+    // Generator script failed to load: show a readable error on open, do not throw.
+    if (generatorMissing()) {
+      showGeneratorUnavailable();
+      return;
+    }
     // Open page with a map — do not require Generate click
     if (!els.seed.value || !FMG.normalizeSeed(els.seed.value).ok) {
       els.seed.value = FMG.randomSeed();

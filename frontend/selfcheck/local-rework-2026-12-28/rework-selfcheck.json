@@ -1,0 +1,163 @@
+{
+  "at": "Mon Dec 28 2026 13:28:29 GMT+0800 (China Standard Time)",
+  "terms": {
+    "privacyLinks": [
+      {
+        "text": "Privacy Policy",
+        "href": "/privacy"
+      }
+    ],
+    "literalMarkdownShown": false,
+    "section10Html": "<p>How the Site handles information is described in the <a href=\"/privacy\">Privacy Policy</a>.</p>",
+    "section10Text": "How the Site handles information is described in the Privacy Policy.",
+    "draftPresent": true,
+    "helloPlaceholderPresent": true,
+    "emailAddresses": [],
+    "screenshot": "frontend/selfcheck/local-rework-2026-12-28/terms-privacy-link.png",
+    "afterClick": {
+      "url": "/privacy",
+      "h1": "Privacy Policy"
+    },
+    "exceptions": [],
+    "consoleErrors": []
+  },
+  "generatorBlocked": {
+    "onOpen": {
+      "url": "http://127.0.0.1:8787/",
+      "typeofFMG": "undefined",
+      "overlayHidden": false,
+      "overlayText": "Sorry, the map could not be generated in this browser. Please try again or use a different browser.",
+      "badge": "Map not generated",
+      "canvasAria": "Map not generated",
+      "seedDisplay": "Seed: —",
+      "downloadStatus": ""
+    },
+    "blockedRequests": [
+      "http://127.0.0.1:8787/js/map-generator.js"
+    ],
+    "networkFailures": [
+      {
+        "errorText": "net::ERR_BLOCKED_BY_CLIENT.Inspector",
+        "blockedReason": "inspector"
+      }
+    ],
+    "exceptionsOnOpen": [],
+    "consoleErrorsOnOpen": [],
+    "screenshotOnOpen": "frontend/selfcheck/local-rework-2026-12-28/generator-blocked-open.png",
+    "afterDownloadClick": {
+      "state": {
+        "url": "http://127.0.0.1:8787/",
+        "typeofFMG": "undefined",
+        "overlayHidden": false,
+        "overlayText": "Sorry, the map could not be generated in this browser. Please try again or use a different browser.",
+        "badge": "Map not generated",
+        "canvasAria": "Map not generated",
+        "seedDisplay": "Seed: —",
+        "downloadStatus": "The download did not start. Please try again."
+      },
+      "downloadEvents": [],
+      "filesInDownloadDir": []
+    },
+    "afterOtherControls": {
+      "state": {
+        "url": "http://127.0.0.1:8787/",
+        "typeofFMG": "undefined",
+        "overlayHidden": false,
+        "overlayText": "Sorry, the map could not be generated in this browser. Please try again or use a different browser.",
+        "badge": "Map not generated",
+        "canvasAria": "Map not generated",
+        "seedDisplay": "Seed: —",
+        "downloadStatus": "The download did not start. Please try again."
+      },
+      "exceptionsTotal": [],
+      "filesInDownloadDir": []
+    },
+    "screenshotAfterDownload": "frontend/selfcheck/local-rework-2026-12-28/generator-blocked-download.png"
+  },
+  "canvasUnavailable": {
+    "onOpen": {
+      "url": "http://127.0.0.1:8787/",
+      "typeofFMG": "object",
+      "overlayHidden": false,
+      "overlayText": "Sorry, the map could not be generated in this browser. Please try again or use a different browser.",
+      "badge": "Map not generated",
+      "canvasAria": "Map not generated",
+      "seedDisplay": "Seed: 4TQH5JXMY77",
+      "downloadStatus": ""
+    },
+    "exceptionsOnOpen": [],
+    "afterDownloadClick": {
+      "state": {
+        "url": "http://127.0.0.1:8787/",
+        "typeofFMG": "object",
+        "overlayHidden": false,
+        "overlayText": "Sorry, the map could not be generated in this browser. Please try again or use a different browser.",
+        "badge": "Map not generated",
+        "canvasAria": "Map not generated",
+        "seedDisplay": "Seed: 4TQH5JXMY77",
+        "downloadStatus": "The download did not start. Please try again."
+      },
+      "downloadEvents": [],
+      "filesInDownloadDir": []
+    },
+    "screenshot": "frontend/selfcheck/local-rework-2026-12-28/canvas2d-unavailable-open.png"
+  },
+  "normal": {
+    "onOpen": {
+      "url": "http://127.0.0.1:8787/",
+      "typeofFMG": "object",
+      "overlayHidden": true,
+      "overlayText": "",
+      "badge": "Generated fantasy world map",
+      "canvasAria": "Generated fantasy world map",
+      "seedDisplay": "Seed: B6KR5U7T4",
+      "downloadStatus": ""
+    },
+    "exceptions": [],
+    "screenshot": "frontend/selfcheck/local-rework-2026-12-28/home-normal-open.png",
+    "exceptionsAfterCases": []
+  },
+  "rivers": [
+    {
+      "seed": "ORRIS4821",
+      "mapType": "world",
+      "w": 960,
+      "h": 640,
+      "landPct": 15.92,
+      "hash": "e7a92ee",
+      "sameTwice": true,
+      "identicalToAcceptedRiverFixPng": true,
+      "file": "frontend/selfcheck/local-rework-2026-12-28/river-check-world-ORRIS4821.png",
+      "badge": "Generated fantasy world map"
+    },
+    {
+      "seed": "ORRIS4821",
+      "mapType": "continent",
+      "w": 960,
+      "h": 640,
+      "landPct": 26.61,
+      "hash": "1b9e539a",
+      "sameTwice": true,
+      "identicalToAcceptedRiverFixPng": true,
+      "file": "frontend/selfcheck/local-rework-2026-12-28/river-check-continent-ORRIS4821.png",
+      "badge": "Generated fantasy world map"
+    },
+    {
+      "seed": "G9HFFREJ",
+      "mapType": "island",
+      "w": 960,
+      "h": 640,
+      "landPct": 12.19,
+      "hash": "1813741f",
+      "sameTwice": true,
+      "identicalToAcceptedRiverFixPng": true,
+      "file": "frontend/selfcheck/local-rework-2026-12-28/river-check-island-G9HFFREJ.png",
+      "badge": "Generated fantasy world map"
+    }
+  ],
+  "normalDownload": {
+    "file": "fantasy-map-ORRIS4821.png",
+    "equalsCanvas": true,
+    "status": "Your PNG has been downloaded."
+  }
+}
