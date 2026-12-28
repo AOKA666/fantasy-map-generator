@@ -105,7 +105,7 @@
 <main id="main">
   <div class="tool-hero">
     <div class="tool-hero__intro">
-      <p class="tool-hero__eyebrow">Free · Instant · No signup · No AI</p>
+      <p class="tool-hero__eyebrow">Free · No signup · No watermark</p>
       <h1>Fantasy Map <span class="accent">Generator</span></h1>
       <p class="lede">Create a fantasy world map in one click. Change the seed or style until it fits your story, then download it.</p>
     </div>
@@ -150,9 +150,6 @@
           <button type="button" class="btn btn--secondary" id="new-map-btn">New map</button>
           <button type="button" class="btn btn--primary btn--download" id="download-btn">Download PNG</button>
         </div>
-        <p id="download-status" class="download-status" role="status" aria-live="polite"></p>
-        <p class="assist">Free, no signup, no watermark.</p>
-        <p class="seed-display" id="seed-display">Seed: —</p>
       </div>
       <div class="map-panel">
         <div class="map-panel__canvas">
@@ -162,6 +159,11 @@
         <div id="map-overlay" class="map-overlay" hidden>
           <div id="map-overlay-text"></div>
         </div>
+      </div>
+      <div class="tool-actions-bar">
+        <p class="seed-display" id="seed-display">Seed: —</p>
+        <p class="assist">Free, no signup, no watermark.</p>
+        <p id="download-status" class="download-status" role="status" aria-live="polite"></p>
       </div>
     </div>
   </div>

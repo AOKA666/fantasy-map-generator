@@ -41,11 +41,11 @@
   // Ink / atlas stay distinct but share drawn symbols.
   const STYLE_PALETTES = {
     parchment: {
-      ocean: ["#EFE6CF", "#E4D6B4", "#D0C094"],
-      land: ["#E0CFA8", "#CDB789", "#B09260"],
+      ocean: ["#EFE6CF", "#E6D9B8", "#D8C9A0"],
+      land: ["#EADCB8", "#E1D0A6", "#D3BF90"],
       mountain: "#2A2218",
       river: "#2F6A8C",
-      lake: "#5A8FA8",
+      lake: "#86A6B8",
       label: "#2A2218",
       paper: "#F7EFDC",
       ink: "#1F1A14",
@@ -62,7 +62,7 @@
       land: ["#F7F3EA", "#EFE8DA", "#DDD4C2"],
       mountain: "#1F1A14",
       river: "#3A4E62",
-      lake: "#6A7A88",
+      lake: "#A3AEB6",
       label: "#1F1A14",
       paper: "#FBF6EC",
       ink: "#1F1A14",
@@ -79,7 +79,7 @@
       land: ["#E6DCC4", "#D2C4A0", "#B8A878"],
       mountain: "#5C4A32",
       river: "#2E6E92",
-      lake: "#4F8CA0",
+      lake: "#8AA9B4",
       label: "#1F2A30",
       paper: "#F4F1E8",
       ink: "#1F2A30",
@@ -211,6 +211,12 @@
   }
 
   function hexToRgb(hex) {
+    // mixHex returns "rgb(r,g,b)", and callers sometimes nest mixHex calls,
+    // so accept both "#rrggbb" and "rgb(...)" inputs.
+    if (typeof hex === "string" && hex.slice(0, 4) === "rgb(") {
+      const parts = hex.match(/\d+(?:\.\d+)?/g) || [];
+      return { r: Number(parts[0]) || 0, g: Number(parts[1]) || 0, b: Number(parts[2]) || 0 };
+    }
     const h = hex.replace("#", "");
     return {
       r: parseInt(h.slice(0, 2), 16),
@@ -1127,66 +1133,92 @@
   }
 
 
+  function pointInPoly(px, py, pts) {
+    let inside = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const xi = pts[i].x, yi = pts[i].y, xj = pts[j].x, yj = pts[j].y;
+      if ((yi > py) !== (yj > py) && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }
+
+  // Small irregular lakes: wobbly ink-outlined water shapes in a muted blue.
   function drawLakes(ctx, opts) {
     const { seed, mapType, width, height, heightmap, seaLevel, palette } = opts;
-    const rng = makeRng(seed, "lakes|v1");
-    const target = mapType === "island" ? 1 + ((rng() * 2) | 0) : mapType === "archipelago" ? 2 + ((rng() * 2) | 0) : 3 + ((rng() * 3) | 0);
+    const rng = makeRng(seed, "lakes|v2");
+    const target = mapType === "island" ? 1 : mapType === "archipelago" ? 1 + ((rng() * 2) | 0) : 2 + ((rng() * 2) | 0);
     const lakes = [];
     const minEdge = Math.max(18, width * 0.04);
-    for (let attempt = 0; attempt < 500 && lakes.length < target; attempt++) {
+    for (let attempt = 0; attempt < 600 && lakes.length < target; attempt++) {
       const x = minEdge + rng() * (width - 2 * minEdge);
       const y = minEdge + rng() * (height - 2 * minEdge);
-      if (!inlandAt(heightmap, width, height, seaLevel, x, y, Math.max(10, width / 55))) continue;
+      if (!inlandAt(heightmap, width, height, seaLevel, x, y, Math.max(12, width / 48))) continue;
       const h = heightmap[(Math.round(y) * width) + Math.round(x)];
       if (h > seaLevel + 0.18) continue; // prefer lower basins
-      if (lakes.some((q) => Math.hypot(q.x - x, q.y - y) < width * 0.12)) continue;
-      const rx = Math.max(7, width * (0.012 + rng() * 0.018));
-      const ry = rx * (0.55 + rng() * 0.35);
-      // Keep the whole ellipse inland
+      if (lakes.some((q) => Math.hypot(q.x - x, q.y - y) < width * 0.14)) continue;
+      const rx = Math.max(6, width * (0.010 + rng() * 0.007));
+      const ry = rx * (0.5 + rng() * 0.3);
+      const rot = rng() * Math.PI;
+      const n = 12;
+      const phase1 = rng() * Math.PI * 2;
+      const phase2 = rng() * Math.PI * 2;
+      const pts = [];
+      for (let k = 0; k < n; k++) {
+        const a = (k / n) * Math.PI * 2;
+        const wob = 1 + 0.24 * Math.sin(a * 2 + phase1) + 0.16 * Math.sin(a * 3 + phase2) + 0.08 * Math.sin(a * 5 + phase1 * 1.7) + (rng() - 0.5) * 0.1;
+        const lx = Math.cos(a) * rx * wob;
+        const ly = Math.sin(a) * ry * wob;
+        pts.push({ x: x + lx * Math.cos(rot) - ly * Math.sin(rot), y: y + lx * Math.sin(rot) + ly * Math.cos(rot) });
+      }
+      // Keep the whole shape well inland
       let ok = true;
-      for (let a = 0; a < 10; a++) {
-        const ang = (a / 10) * Math.PI * 2;
-        const px = x + Math.cos(ang) * rx;
-        const py = y + Math.sin(ang) * ry;
-        if (!inlandAt(heightmap, width, height, seaLevel, px, py, 2)) { ok = false; break; }
+      for (const p of pts) {
+        if (!inlandAt(heightmap, width, height, seaLevel, p.x, p.y, Math.max(4, width / 160))) { ok = false; break; }
       }
       if (!ok) continue;
-      lakes.push({ x, y, rx, ry });
+      lakes.push({ x, y, rx, ry, pts });
     }
+    const outline = mixHex(palette.river, palette.ink, 0.45);
     for (const lake of lakes) {
+      const pts = lake.pts;
       ctx.save();
-      ctx.translate(lake.x, lake.y);
-      ctx.scale(1, lake.ry / lake.rx);
       ctx.beginPath();
-      ctx.arc(0, 0, lake.rx, 0, Math.PI * 2);
+      const m0 = { x: (pts[pts.length - 1].x + pts[0].x) / 2, y: (pts[pts.length - 1].y + pts[0].y) / 2 };
+      ctx.moveTo(m0.x, m0.y);
+      for (let k = 0; k < pts.length; k++) {
+        const cur = pts[k];
+        const nxt = pts[(k + 1) % pts.length];
+        ctx.quadraticCurveTo(cur.x, cur.y, (cur.x + nxt.x) / 2, (cur.y + nxt.y) / 2);
+      }
+      ctx.closePath();
       ctx.fillStyle = palette.lake || palette.river;
-      ctx.globalAlpha = 0.72;
+      ctx.globalAlpha = 0.85;
       ctx.fill();
-      ctx.globalAlpha = 0.9;
-      ctx.strokeStyle = mixHex(palette.river, palette.ink, 0.35);
-      ctx.lineWidth = Math.max(0.8, width / 700);
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = Math.max(0.7, width / 1100);
       ctx.stroke();
       ctx.restore();
       // Punch heightmap so labels/trees treat the lake as water
-      const x0 = Math.max(1, Math.floor(lake.x - lake.rx - 1));
-      const x1 = Math.min(width - 2, Math.ceil(lake.x + lake.rx + 1));
-      const y0 = Math.max(1, Math.floor(lake.y - lake.ry - 1));
-      const y1 = Math.min(height - 2, Math.ceil(lake.y + lake.ry + 1));
+      const x0 = Math.max(1, Math.floor(lake.x - lake.rx * 1.4));
+      const x1 = Math.min(width - 2, Math.ceil(lake.x + lake.rx * 1.4));
+      const y0 = Math.max(1, Math.floor(lake.y - lake.rx * 1.4));
+      const y1 = Math.min(height - 2, Math.ceil(lake.y + lake.rx * 1.4));
       for (let yy = y0; yy <= y1; yy++) {
         for (let xx = x0; xx <= x1; xx++) {
-          const dx = (xx - lake.x) / lake.rx;
-          const dy = (yy - lake.y) / lake.ry;
-          if (dx * dx + dy * dy <= 1) heightmap[yy * width + xx] = seaLevel - 0.04;
+          if (pointInPoly(xx + 0.5, yy + 0.5, pts)) heightmap[yy * width + xx] = seaLevel - 0.04;
         }
       }
     }
     return lakes;
   }
 
-  function drawRegions(ctx, opts) {
-    const { seed, mapType, width, height, heightmap, seaLevel, palette, banner } = opts;
-    const rng = makeRng(seed, "regions|v1");
-    const count = mapType === "island" ? 3 : mapType === "archipelago" ? 4 : 5 + ((rng() * 2) | 0);
+  // Political regions: noise-warped nearest-centre ownership, drawn as
+  // continuous ink border lines that stay on inland land and break around labels.
+  function buildRegions(opts) {
+    const { seed, mapType, width, height, heightmap, seaLevel, banner } = opts;
+    const rng = makeRng(seed, "regions|v2");
+    const count = mapType === "island" ? 3 : mapType === "archipelago" ? 3 : 5 + ((rng() * 2) | 0);
     const centers = [];
     const minEdge = Math.max(24, width * 0.06);
     for (let attempt = 0; attempt < 600 && centers.length < count; attempt++) {
@@ -1194,70 +1226,144 @@
       const y = minEdge + rng() * (height - 2 * minEdge);
       if (!inlandAt(heightmap, width, height, seaLevel, x, y, Math.max(8, width / 70))) continue;
       if (banner && pointInRect(x, y, banner, 16)) continue;
-      if (centers.some((q) => Math.hypot(q.x - x, q.y - y) < width * 0.14)) continue;
-      centers.push({ x, y, tint: (palette.region && palette.region[centers.length % palette.region.length]) || palette.land[1] });
+      if (centers.some((q) => Math.hypot(q.x - x, q.y - y) < width * 0.15)) continue;
+      centers.push({ x, y });
     }
-    if (centers.length < 2) return centers;
-    // Subtle region tint (skip near coast and banner)
-    const step = Math.max(2, (width / 320) | 0);
-    ctx.save();
-    for (let y = 1; y < height; y += step) {
-      for (let x = 1; x < width; x += step) {
-        if (heightmap[y * width + x] < seaLevel) continue;
-        if (!inlandAt(heightmap, width, height, seaLevel, x, y, 3)) continue;
-        if (banner && pointInRect(x, y, banner, 8)) continue;
-        let best = 0;
-        let bestD = Infinity;
-        for (let i = 0; i < centers.length; i++) {
-          const d = Math.hypot(centers[i].x - x, centers[i].y - y);
-          if (d < bestD) { bestD = d; best = i; }
-        }
-        ctx.fillStyle = centers[best].tint;
-        ctx.globalAlpha = 0.10;
-        ctx.fillRect(x, y, step, step);
-      }
-    }
-    // Soft boundary strokes where neighbouring ownership flips
-    ctx.globalAlpha = 0.28;
-    ctx.strokeStyle = mixHex(palette.ink, palette.brass, 0.35);
-    ctx.lineWidth = Math.max(0.7, width / 900);
-    ctx.setLineDash([Math.max(3, width / 220), Math.max(3, width / 260)]);
+    if (centers.length < 2) return null;
+    const warpTable = buildNoiseTable(makeRng(seed, "regions-warp|v2"));
     const own = new Int16Array(width * height);
     own.fill(-1);
-    for (let y = 1; y < height; y++) {
-      for (let x = 1; x < width; x++) {
+    const warpAmp = width * 0.07;
+    for (let y = 1; y < height - 1; y++) {
+      for (let x = 1; x < width - 1; x++) {
         const i = y * width + x;
         if (heightmap[i] < seaLevel) continue;
-        if (!inlandAt(heightmap, width, height, seaLevel, x, y, 2)) continue;
+        if (!inlandAt(heightmap, width, height, seaLevel, x, y, Math.max(3, width / 240))) continue;
+        const wx = x + (fbm((x / width) * 5.5, (y / height) * 5.5, warpTable, 3) - 0.5) * 2 * warpAmp;
+        const wy = y + (fbm((x / width) * 5.5 + 7.3, (y / height) * 5.5 - 2.1, warpTable, 3) - 0.5) * 2 * warpAmp;
         let best = 0;
         let bestD = Infinity;
         for (let c = 0; c < centers.length; c++) {
-          const d = Math.hypot(centers[c].x - x, centers[c].y - y);
+          const d = Math.hypot(centers[c].x - wx, centers[c].y - wy);
           if (d < bestD) { bestD = d; best = c; }
         }
         own[i] = best;
       }
     }
-    ctx.beginPath();
-    for (let y = 2; y < height - 2; y += 2) {
-      for (let x = 2; x < width - 2; x += 2) {
+    return { own, centers };
+  }
+
+  function drawRegionBorders(ctx, opts) {
+    const { regions, width, height, palette, avoid } = opts;
+    if (!regions) return;
+    const { own } = regions;
+    // Collect boundary segments between pixel corners.
+    const segs = [];
+    const key = (x, y) => x + "," + y;
+    for (let y = 1; y < height - 2; y++) {
+      for (let x = 1; x < width - 2; x++) {
         const i = y * width + x;
         const o = own[i];
         if (o < 0) continue;
-        if (own[i + 2] >= 0 && own[i + 2] !== o) {
-          ctx.moveTo(x, y);
-          ctx.lineTo(x + 2, y);
-        }
-        if (own[i + width * 2] >= 0 && own[i + width * 2] !== o) {
-          ctx.moveTo(x, y);
-          ctx.lineTo(x, y + 2);
-        }
+        const r = own[i + 1];
+        const d = own[i + width];
+        if (r >= 0 && r !== o) segs.push([x + 1, y, x + 1, y + 1]);
+        if (d >= 0 && d !== o) segs.push([x, y + 1, x + 1, y + 1]);
       }
     }
-    ctx.stroke();
+    if (!segs.length) return;
+    // Chain segments into polylines.
+    const adj = new Map();
+    segs.forEach((s, idx) => {
+      for (const end of [0, 1]) {
+        const k = key(s[end * 2], s[end * 2 + 1]);
+        if (!adj.has(k)) adj.set(k, []);
+        adj.get(k).push(idx);
+      }
+    });
+    const used = new Uint8Array(segs.length);
+    const lines = [];
+    const otherEnd = (s, k) => (key(s[0], s[1]) === k ? [s[2], s[3]] : [s[0], s[1]]);
+    function walk(startIdx, startKey) {
+      const line = [];
+      let idx = startIdx;
+      let k = startKey;
+      const [sx, sy] = k.split(",").map(Number);
+      line.push({ x: sx, y: sy });
+      while (idx !== -1) {
+        used[idx] = 1;
+        const [nx, ny] = otherEnd(segs[idx], k);
+        line.push({ x: nx, y: ny });
+        k = key(nx, ny);
+        const nexts = (adj.get(k) || []).filter((j) => !used[j]);
+        idx = nexts.length === 1 ? nexts[0] : nexts.length > 1 ? nexts[0] : -1;
+        if (nexts.length > 1) {
+          // junction: stop here so each branch is its own line
+          break;
+        }
+      }
+      return line;
+    }
+    // Start from endpoints and junctions first, then loops.
+    for (let i = 0; i < segs.length; i++) {
+      if (used[i]) continue;
+      const k0 = key(segs[i][0], segs[i][1]);
+      const k1 = key(segs[i][2], segs[i][3]);
+      const d0 = (adj.get(k0) || []).length;
+      const d1 = (adj.get(k1) || []).length;
+      if (d0 !== 2) lines.push(walk(i, k0));
+      else if (d1 !== 2) lines.push(walk(i, k1));
+    }
+    for (let i = 0; i < segs.length; i++) {
+      if (used[i]) continue;
+      lines.push(walk(i, key(segs[i][0], segs[i][1])));
+    }
+
+    const boxes = avoid || [];
+    const inAvoid = (x, y) => boxes.some((b) => x >= b.x - 3 && x <= b.x + b.w + 3 && y >= b.y - 3 && y <= b.y + b.h + 3);
+    const minLen = Math.max(18, width * 0.035);
+    ctx.save();
+    ctx.strokeStyle = mixHex(palette.ink, palette.brass, 0.25);
+    ctx.globalAlpha = 0.62;
+    ctx.lineWidth = Math.max(0.9, width / 760);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
     ctx.setLineDash([]);
+    for (let line of lines) {
+      if (line.length < 3) continue;
+      // smooth
+      for (let it = 0; it < 3; it++) {
+        const out = [line[0]];
+        for (let i = 0; i < line.length - 1; i++) {
+          const p = line[i], q = line[i + 1];
+          out.push({ x: p.x * 0.75 + q.x * 0.25, y: p.y * 0.75 + q.y * 0.25 });
+          out.push({ x: p.x * 0.25 + q.x * 0.75, y: p.y * 0.25 + q.y * 0.75 });
+        }
+        out.push(line[line.length - 1]);
+        line = out;
+      }
+      // split around labels / symbols
+      const pieces = [];
+      let cur = [];
+      for (const p of line) {
+        if (inAvoid(p.x, p.y)) {
+          if (cur.length) pieces.push(cur);
+          cur = [];
+        } else cur.push(p);
+      }
+      if (cur.length) pieces.push(cur);
+      for (const piece of pieces) {
+        if (piece.length < 3) continue;
+        let len = 0;
+        for (let i = 1; i < piece.length; i++) len += Math.hypot(piece[i].x - piece[i - 1].x, piece[i].y - piece[i - 1].y);
+        if (len < minLen) continue;
+        ctx.beginPath();
+        ctx.moveTo(piece[0].x, piece[0].y);
+        for (let i = 1; i < piece.length; i++) ctx.lineTo(piece[i].x, piece[i].y);
+        ctx.stroke();
+      }
+    }
     ctx.restore();
-    return centers;
   }
 
   function generateMap(input, canvas) {
@@ -1416,14 +1522,13 @@
         color: palette.river,
       });
 
-      drawRegions(ctx, {
+      const regions = buildRegions({
         seed,
         mapType,
         width,
         height,
         heightmap,
         seaLevel,
-        palette,
         banner,
       });
       drawLakes(ctx, {
@@ -1436,7 +1541,7 @@
         palette,
       });
 
-      const glyphScale = Math.max(11, width / 62);
+      const glyphScale = Math.max(6, width / 125);
       const symbolRng = makeRng(seed, "symbols|v4");
       const paperFill = palette.land[0];
 
@@ -1624,7 +1729,7 @@
       // Forest clusters: groups of small filled tree glyphs on land.
       const forestTarget = mapType === "island" ? 4 : mapType === "archipelago" ? 6 : 7;
       const forestCenters = [];
-      const treeSize = Math.max(7, width / 100);
+      const treeSize = Math.max(5, width / 150);
       for (let attempt = 0; attempt < 520 && forestCenters.length < forestTarget; attempt++) {
         const x = width * (0.1 + symbolRng() * 0.8);
         const y = height * (0.16 + symbolRng() * 0.68);
@@ -2161,6 +2266,17 @@
         }
 
       }
+
+      // Political borders go on last so they can break around every label and symbol.
+      drawRegionBorders(ctx, {
+        regions,
+        width,
+        height,
+        palette,
+        avoid: debugLabels.concat(symbolBoxes, debugMarkers, [
+          { x: banner.x - 8, y: banner.y - 8, w: banner.w + 16, h: banner.h + 16 },
+        ]),
+      });
 
       let landOutside = 0;
       let landMinEdge = 1e9;
