@@ -286,9 +286,34 @@
     runGenerate({ showBusy: false });
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", boot);
-  } else {
+  function renderSampleGallery() {
+    const root = document.getElementById("sample-gallery");
+    if (!root || generatorMissing()) return;
+    const canvases = root.querySelectorAll("canvas[data-seed]");
+    canvases.forEach((canvas) => {
+      const seed = canvas.getAttribute("data-seed") || FMG.randomSeed();
+      const mapType = canvas.getAttribute("data-type") || "world";
+      const style = canvas.getAttribute("data-style") || "parchment";
+      try {
+        FMG.generateMap(
+          { seed: seed, mapType: mapType, style: style, size: "standard", labels: true },
+          canvas
+        );
+      } catch (e) {
+        /* leave blank thumbnail */
+      }
+    });
+  }
+
+  function start() {
     boot();
+    // Defer gallery so the main tool paints first.
+    requestAnimationFrame(() => renderSampleGallery());
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
   }
 })();

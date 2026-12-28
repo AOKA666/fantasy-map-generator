@@ -1,10 +1,20 @@
 /* Fantasy Map Generator — Design Tokens
  * Source of truth for 06-design. Not production CSS engineering.
- * Fonts: Fraunces, Source Sans 3, Libre Baskerville — SIL OFL 1.1 via Google Fonts (prefer self-host in prod)
+ * Fonts: Fraunces, Source Sans 3, Libre Baskerville — SIL OFL 1.1
  */
 
 :root {
-  /* Surfaces */
+  /* Page chrome (dark surround so the parchment tool stands out) */
+  --fmg-page: #14110e;
+  --fmg-page-raised: #1c1814;
+  --fmg-page-line: rgba(212, 175, 105, 0.22);
+  --fmg-gold: #d4af69;
+  --fmg-gold-soft: #e6c88a;
+  --fmg-gold-dim: #a68b5b;
+  --fmg-cream: #f4ebd8;
+  --fmg-cream-muted: #c9bca3;
+
+  /* Surfaces (parchment tool / cards) */
   --fmg-paper: #F3EBDD;
   --fmg-paper-raised: #FBF6EC;
   --fmg-paper-deep: #E6D9C4;
@@ -23,7 +33,7 @@
   --fmg-land-light: #DFD2B8;
   --fmg-land-dark: #A89068;
   --fmg-mountain: #8B7355;
-  --fmg-river: #4A6E78;
+  --fmg-river: #2F6A8C;
   --fmg-label: #2A2218;
 
   /* Actions */
@@ -32,7 +42,7 @@
   --fmg-cta-text: #FBF6EC;
   --fmg-secondary: #2F5D50;
   --fmg-secondary-hover: #244A40;
-  --fmg-focus: #2F5D50;
+  --fmg-focus: #d4af69;
   --fmg-error: #8B2E2E;
   --fmg-error-bg: #F3E0D8;
   --fmg-ok: #3F6B4F;
@@ -63,14 +73,14 @@
   --fmg-space-7: 48px;
   --fmg-space-8: 64px;
 
-  /* Radius — asymmetric: sharp tools, soft paper panels */
+  /* Radius */
   --fmg-radius-sm: 2px;
   --fmg-radius-md: 6px;
   --fmg-radius-lg: 12px;
   --fmg-radius-pill: 999px;
 
   /* Elevation */
-  --fmg-shadow-panel: 0 1px 0 rgba(31, 26, 20, 0.06), 0 8px 24px rgba(31, 26, 20, 0.08);
+  --fmg-shadow-panel: 0 1px 0 rgba(31, 26, 20, 0.06), 0 18px 48px rgba(0, 0, 0, 0.35);
   --fmg-shadow-map: inset 0 0 0 1px rgba(31, 26, 20, 0.12), 0 12px 40px rgba(31, 26, 20, 0.14);
 
   /* Layout */

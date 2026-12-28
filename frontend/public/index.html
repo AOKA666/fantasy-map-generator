@@ -89,11 +89,15 @@
 <header class="site-header">
   <div class="site-header__inner">
     <a class="brand" href="/"><img src="/assets/logo.svg" width="28" height="28" alt="" /><span class="brand__name">Fantasy Map Generator</span></a>
-    <nav aria-label="Page sections">
+    <nav aria-label="Site">
       <ul class="nav-anchors">
-        <li><a href="#map-generators">Map generators</a></li>
+        <li><a href="/world-map-generator">World</a></li>
+        <li><a href="/continent-map-generator">Continent</a></li>
+        <li><a href="/island-map-generator">Island</a></li>
+        <li><a href="/dnd-map-generator">D&amp;D</a></li>
         <li><a href="#how-it-works">How it works</a></li>
         <li><a href="#faq">FAQ</a></li>
+        <li><a class="nav-cta" href="#main">New map</a></li>
       </ul>
     </nav>
   </div>
@@ -101,7 +105,8 @@
 <main id="main">
   <div class="tool-hero">
     <div class="tool-hero__intro">
-      <h1>Fantasy Map Generator</h1>
+      <p class="tool-hero__eyebrow">Free · Instant · No signup · No AI</p>
+      <h1>Fantasy Map <span class="accent">Generator</span></h1>
       <p class="lede">Create a fantasy world map in one click. Change the seed or style until it fits your story, then download it.</p>
     </div>
     <div class="tool-stage">
@@ -160,6 +165,30 @@
       </div>
     </div>
   </div>
+
+  
+  <section class="section" id="sample-maps" aria-labelledby="samples-heading">
+    <p class="section__eyebrow">Sample maps</p>
+    <h2 id="samples-heading">Made with this generator</h2>
+    <div class="sample-gallery" id="sample-gallery">
+      <article class="sample-card">
+        <canvas width="480" height="320" data-seed="ORRIS4821" data-type="world" data-style="parchment" aria-label="Sample world map"></canvas>
+        <div class="sample-card__meta"><strong>World map</strong>Seed ORRIS4821 · Parchment</div>
+      </article>
+      <article class="sample-card">
+        <canvas width="480" height="320" data-seed="ISLE7KALM" data-type="island" data-style="parchment" aria-label="Sample island map"></canvas>
+        <div class="sample-card__meta"><strong>Island map</strong>Seed ISLE7KALM · Parchment</div>
+      </article>
+      <article class="sample-card">
+        <canvas width="480" height="320" data-seed="REALM9THOR" data-type="continent" data-style="atlas" aria-label="Sample continent map"></canvas>
+        <div class="sample-card__meta"><strong>Continent map</strong>Seed REALM9THOR · Atlas</div>
+      </article>
+      <article class="sample-card">
+        <canvas width="480" height="320" data-seed="ARCH4MIR" data-type="archipelago" data-style="ink" aria-label="Sample archipelago map"></canvas>
+        <div class="sample-card__meta"><strong>Archipelago</strong>Seed ARCH4MIR · Ink</div>
+      </article>
+    </div>
+  </section>
 
   <section class="section" id="map-generators" aria-labelledby="generators-heading">
     <h2 id="generators-heading">Map generators</h2>
