@@ -74,6 +74,16 @@ a:hover { color: var(--fmg-secondary-hover); }
   text-transform: uppercase; color: var(--fmg-ink-muted);
 }
 .toolbar-field .hint { font-size: var(--fmg-fs-xs); color: var(--fmg-ink-faint); }
+/* Keep the seed hint from making the seed column taller, which pushed the seed row above the other controls. */
+.toolbar-field--seed { position: relative; }
+.toolbar-field--seed > .hint {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 4px);
+  white-space: nowrap;
+}
+.control-toolbar { padding-bottom: 24px; }
+.toolbar-actions .btn { height: 40px; padding-top: 0; padding-bottom: 0; }
 .toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-left: auto; }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field label { font-size: var(--fmg-fs-sm); font-weight: 600; color: var(--fmg-ink); }
@@ -101,6 +111,7 @@ input[type="text"]::placeholder { color: var(--fmg-ink-faint); }
 .btn--block { width: 100%; }
 .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .assist { font-size: var(--fmg-fs-xs); color: var(--fmg-ink-muted); margin: 0; width: 100%; }
+.control-toolbar > .assist { margin-top: 10px; }
 .seed-display {
   font-family: var(--fmg-font-map); font-size: var(--fmg-fs-sm); color: var(--fmg-ink-muted);
   margin: 0; width: 100%;
@@ -208,7 +219,8 @@ input[type="text"]::placeholder { color: var(--fmg-ink-faint); }
 /* Mobile: map first visually is already the case (toolbar above map). */
 @media (max-width: 860px) {
   .map-panel { min-height: 0; }
-  .control-toolbar { align-items: stretch; }
+  .control-toolbar { align-items: stretch; padding-bottom: 0; }
+  .toolbar-field--seed > .hint { position: static; }
   .toolbar-actions { order: 20; }
   .control-toolbar > .download-status { order: 21; }
   .control-toolbar > .assist { order: 22; }
